@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thirty days to flat heels</title>
+<meta name="claude:search" content="A 30-day deep squat challenge for someone who tips backward in a flat-footed resting squat. Pick a day, follow animated figures and timers for each stretch and hold, log ankle tests, and move up a seven-step support ladder. Includes a balance model showing why people fall. Sky blue stage, red floor mat. Also: Asian squat plan, ankle mobility tracker, workout timer.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.png">
+<meta name="apple-mobile-web-app-title" content="Flat heels">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a27);--ink:light-dark(#10233a,#eef6fc);--soft:light-dark(#45576b,#b3c5d4);--line:light-dark(#c9d5df,#2c4256);--sky:light-dark(#9ad6f7,#17455f);--mat:light-dark(#e2412b,#d33d28);--red:light-dark(#c22f1b,#ff8a76);--btn:light-dark(#10233a,#eef6fc);--btnt:light-dark(#fff,#0c1a27);--wall:light-dark(#d5dfe8,#2b6483);--wood:light-dark(#10233a,#0a1722)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0 0 12px;font-weight:800}
+h3{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+button{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--btn);color:var(--btnt)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sm{font-size:14px;color:var(--soft)}
+#top{background:var(--sky)}
+#top .in{padding-top:24px;padding-bottom:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between}
+.head p{margin:8px 0 0}
+#days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin-top:18px}
+#days button{padding:0;border-radius:6px;border:2px solid transparent;background:light-dark(#ffffffa6,#0c1a2780);font-size:15px}
+#days .done{background:var(--ink);color:var(--bg)}#days .test{border-color:var(--ink)}
+#days [aria-pressed=true]{background:var(--mat);color:#fff;border-color:var(--mat)}
+.stage{background:var(--sky);display:block;width:100%;height:auto}
+#today{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 36px;align-items:start}
+#fig{position:relative}#fig svg{border-radius:0 0 12px 12px}
+#moves{list-style:none;margin:0;padding:0}
+#moves li{display:flex;border-bottom:1px solid var(--line);align-items:stretch}
+#moves button{border:0;border-radius:0}
+#moves .pick{flex:1;text-align:left;padding:12px 8px}#moves .pick b{display:block;font-weight:700}#moves .pick span{font-size:14px}
+#moves [aria-current=true]{background:var(--sky)}
+#moves .tick{width:52px;font-size:20px;padding:0;flex:none}
+#moves .tick i{display:block;width:24px;height:24px;margin:auto;border:2px solid var(--ink);border-radius:50%;font:700 14px/20px Rubik}
+#moves .tick[aria-pressed=true] i{background:var(--mat);border-color:var(--mat);color:#fff}
+#clock{font:800 clamp(44px,8vw,68px)/1 Rubik;font-variant-numeric:tabular-nums;min-width:2.2em}
+#how{padding-left:22px;margin:12px 0}#how li{margin-bottom:6px}
+.band{padding-block:clamp(36px,5vw,64px)}
+.mat{background:var(--mat);color:#fff}.mat button{border-color:#fff;color:#fff}.mat .go{background:#fff;color:#10233a}.mat p{max-width:none}
+#lad{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#lad button{width:100%;height:100%;text-align:left;border-color:#ffffff90;padding:12px 10px;display:flex;flex-direction:column;justify-content:flex-start;font-size:15px}
+#lad b{display:block;font-size:26px;line-height:1.1}#lad [aria-pressed=true]{background:#fff;color:#10233a;border-color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 40px;align-items:center}
+label{display:block;font-weight:500;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--mat)}
+input[type=number]{font:16px Rubik,sans-serif;width:100%;height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+#why button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+#verdict{font-size:22px;font-weight:700;line-height:1.25;min-height:2.5em;margin:0 0 8px}
+#log{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#log th,#log td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}#log td input{max-width:110px}
+.vid{columns:2;column-gap:40px;padding:0;list-style:none}.vid li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line)}
+@media(max-width:820px){#today,.two{grid-template-columns:minmax(0,1fr)}#days{grid-template-columns:repeat(10,minmax(0,1fr))}#lad{grid-template-columns:minmax(0,1fr)}#lad button{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:8px}.vid{columns:1}#fig{margin-inline:calc(-1*max(16px,4vw))}#fig svg{border-radius:0}#today{gap:16px}}
+@media(max-width:480px){#days button{font-size:14px}}
+</style></head><body>
+<header id="top"><div class="in">
+<div class="head"><div><h1>Thirty days to flat heels</h1><p>A daily plan for people who tip backward in a deep squat.</p></div><div id="count" style="font-weight:700"></div></div>
+<div id="days" role="group" aria-label="Choose a day"></div>
+</div></header>
+<main>
+<div class="in" id="today">
+<section id="fig"><svg class="stage" id="figA" viewBox="0 -56 440 356" role="img"></svg>
+<div style="padding:16px max(16px,1vw)"><div class="row" style="justify-content:space-between"><div><h3 id="mname"></h3><div id="mdose" class="sm"></div></div><div id="clock" aria-live="off"></div></div>
+<div class="row" id="ctl"><button class="go" id="run">Start timer</button><button id="rst">Reset</button><button id="nxt">Done, next move</button></div>
+<ol id="how"></ol><p id="feelit"></p><p id="mvid" class="sm"></p></div></section>
+<section style="padding-top:20px"><h2 id="dname"></h2><p id="dnote"></p><p class="sm" id="dtime"></p>
+<ul id="moves"></ul>
+<div style="margin-top:18px"><h3>Finish the day. How were the squat holds?</h3>
+<div class="row" style="margin-top:10px" id="feel"><button data-f="easy">Easy</button><button data-f="right">About right</button><button data-f="hard">Too hard</button></div>
+<p id="fmsg" class="sm" role="status" style="margin-top:10px"></p></div></section>
+</div>
+<section class="band mat"><div class="in"><h2>The day sets your minutes. Your body sets your support.</h2>
+<p>Every squat hold uses the step you're on here. Rate your holds "Easy" two sessions running and you move up one. Rate them "Too hard" and you drop back one. You can also just tap a step.</p>
+<ul id="lad"></ul></div></section>
+<section class="band" id="why"><div class="in"><h2>You fall because your weight ends up behind your heels</h2>
+<p>Sinking down sends your hips back. To pay for that, your shins have to tip forward. If the ankles run out of bend first, there's nothing left to do but fall. Play with it:</p>
+<div class="two"><svg class="stage" id="figB" viewBox="0 0 440 300" role="img" aria-label="Side view of a deep squat with its balance point" style="border-radius:12px"></svg>
+<div><p id="verdict" role="status"></p>
+<label for="ank">Ankle bend: <span id="ankv"></span></label><input type="range" id="ank" min="4" max="36" value="10">
+<label for="heel">Heel lift: <span id="heelv"></span></label><input type="range" id="heel" min="0" max="2" step="0.25" value="0">
+<div class="row" id="aids"><button data-a="wide">Wide stance</button><button data-a="weight">Hold 10 lb out front</button><button data-a="door">Hold a doorframe</button></div>
+<p class="sm" style="margin-top:12px">A simplified model with average body proportions. It shows the direction of each effect, and it can't measure you.</p></div></div>
+<div class="two" style="margin-top:32px;align-items:start"><div><h3>What the research supports</h3>
+<p style="margin-top:8px">In a <a href="https://www.jstage.jst.go.jp/article/rika/25/2/25_2_209/_article/-char/en">2010 study of 42 young adults</a>, those who could squat this way averaged 18.9° of ankle bend. Those who couldn't averaged 9.6°. Nobody under 10° managed it, and everybody over 20° did. A <a href="https://www.jstage.jst.go.jp/article/jpts/21/2/21_2_195/_article">study of 71 men</a> also found ankle flexibility was the strongest factor.</p></div>
+<div><h3>What 30 days can't promise</h3>
+<p style="margin-top:8px">A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2465055">review of calf-stretching trials</a> found average gains of only about 2° to 3°. So this plan also builds strength and balance at the bottom, and lowers your heels gradually. Day 30 may well end with a book still under your heels. That counts, and you keep going from there.</p></div></div></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in"><h2>Your five check-ins</h2>
+<p>Knee to wall: with your heel down, touch your knee to a wall, then measure from big toe to wall at the farthest spot you can still do it. For the hold, write your best time on whichever ladder step you're using that day.</p>
+<table id="log"><thead><tr><th>Day</th><th>Left, inches</th><th>Right, inches</th><th>Hold, seconds</th></tr></thead><tbody></tbody></table><p id="delta" style="margin-top:14px;font-weight:700"></p></div></section>
+<section class="band mat"><div class="in"><h2>Stop and stand up if</h2><div class="two" style="align-items:start"><p>your shin or the top of your foot tingles or goes numb, your foot feels weak, or you get sharp pain in a knee, hip or the front of an ankle. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11639498">Squatting for hours a day</a> has injured the nerve beside the knee, which is why no hold here lasts longer than a minute.</p><p>If numbness or weakness doesn't clear quickly, get it checked. See a clinician before you start if you have a joint replacement, a recent leg injury or surgery, or a knee that locks or gives way. A stretch in the calf is fine. A pinch in the front of the ankle isn't something to push through.</p></div></div></section>
+<section class="band"><div class="in"><h2>Watch real people do it</h2><p>These open on YouTube. They were chosen from their titles and descriptions, so where a video and your body disagree, trust your body.</p><ul class="vid" id="vids"></ul>
+<h3 style="margin-top:32px">Where the plan comes from</h3>
+<p style="margin-top:8px">The daily minutes at the bottom borrow from the <a href="https://invictusfitness.com/?p=19834">Ido Portal challenge</a>, 30 minutes a day for 30 days, cut down hard for someone who can't hold the position yet. The easy days borrow from the <a href="https://coachweb.com/exercises/full-body-workouts/1655/30-day-squat-challenge">rep-count challenges</a>. The ladder, doses and schedule are Claude's own design. They haven't been tested in a trial or reviewed by a clinician.</p>
+<h3 style="margin-top:32px">Move your progress to another device</h3>
+<p style="margin-top:8px">Progress lives in this browser only. Make a code here, then paste it into the same box on your other device and tap Load.</p>
+<label for="code">Backup code</label><textarea id="code" rows="3" style="width:100%;font:16px Rubik,sans-serif;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>
+<div class="row" style="margin:8px 0 32px"><button id="mk">Make and copy code</button><button id="ld">Load code</button><span id="cmsg" class="sm" role="status"></span></div>
+<div class="row"><button id="wipe">Start over</button><span id="save" class="sm" role="status"></span></div></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,NS=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- figure: lengths are fractions of body height ---------- */
+const SH=.246,TH=.245,TR=.288,UA=.17,FA=.17,S=275,G=268;
+const mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],t)):typeof a==='number'?a+(b-a)*t:a;
+const rot=(p,d)=>{const c=Math.cos(d*R),s=Math.sin(d*R);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+function ik(a,b,l1,l2,side){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.001,m=Math.min(d,(l1+l2)*.999);
+ const x=(l1*l1-l2*l2+m*m)/(2*m),h=Math.sqrt(Math.max(0,l1*l1-x*x));dx/=d;dy/=d;return[a[0]+dx*x-dy*h*side,a[1]+dy*x+dx*h*side]}
+function body(p,ox){ // p:{hip,lean,a1,f1,a2,f2,hand,look,wt}
+ const X=q=>[(ox+q[0]*S).toFixed(1),(G-q[1]*S).toFixed(1)].join(' ');
+ const sh=add(p.hip,[TR*Math.sin(p.lean*R),TR*Math.cos(p.lean*R)]),hl=p.lean*.45+(p.look||0),hd=add(sh,[.115*Math.sin(hl*R),.115*Math.cos(hl*R)]);
+ const line=(pts,w,c)=>`<path d="M${pts.map(X).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const leg=(a,f,sk,st)=>{const k=ik(p.hip,a,TH,SH,1),he=add(a,rot([-.035,-.024],f)),to=add(a,rot([.108,-.026],f)),mid=mix(p.hip,k,.72);
+  return line([k,a],17,sk)+line([he,a,to],9,sk)+line([he,to],8,sk)+line([p.hip,k],24,sk)+line([p.hip,mid],28,st)};
+ const e=ik(sh,p.hand,UA,FA,p.eb||-1),arm=(sk,st)=>line([sh,e,p.hand],12,sk)+line([sh,mix(sh,e,.6)],16,st);
+ const [hx,hy]=X(hd).split(' ').map(Number);
+ return leg(p.a2||add(p.a1,[.03,0]),p.a2?p.f2||0:p.f1||0,'#8d5637','#0b1a2b')+arm('#8d5637','#c9d3dc')
+ +line([sh,mix(sh,hd,.6)],13,'#a8683f')+line([mix(p.hip,sh,.12),mix(p.hip,sh,.86)],36,'#fff')+line([p.hip,mix(p.hip,sh,.1)],30,'#10233a')
+ +`<g transform="translate(${hx} ${hy}) rotate(${hl})"><ellipse rx="15" ry="18" fill="#b97a50"/><path d="M-15 2C-18-22 14-26 15-7C6-6-4-10-6 2Z" fill="#2a1a14"/><circle cx="14" cy="2" r="3.4" fill="#b97a50"/></g>`
+ +leg(p.a1,p.f1||0,'#b97a50','#10233a')
+ +(p.wt?`<circle cx="${X(p.hand).split(' ')[0]}" cy="${X(p.hand).split(' ')[1]}" r="13" fill="#10233a" stroke="#fff" stroke-width="2"/>`:'')+arm('#b97a50','#fff')}
+const rect=(ox,x,y,w,h,c)=>`<rect x="${ox+x*S}" y="${G-(y+h)*S}" width="${w*S}" height="${h*S}" fill="${c}"/>`;
+const floor='<rect y="268" width="440" height="32" fill="var(--mat)"/>';
+const say=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Rubik,sans-serif" font-weight="500" font-size="14" fill="var(--ink)">${t}</text>`;
+/* ---------- squat model ---------- */
+function squat({ank,lift=0,wide,weight,door}){
+ const tilt=Math.asin(Math.min(.4,lift/9))/R,d=ank+tilt,a=[0,.04+lift/69],k=add(a,[SH*Math.sin(d*R),SH*Math.cos(d*R)]);
+ const th=(d-145)*R,w=wide?.72:1,hip=add(k,[TH*w*Math.sin(th),Math.max(TH*Math.cos(th),.1-k[1])]);
+ const make=lean=>{const s=add(hip,[TR*Math.sin(lean*R),TR*Math.cos(lean*R)]),hd=add(s,[.11*Math.sin(lean*.45*R),.11]),hand=door?[.27,.5]:add(s,[.3,-.05]);
+  const m=[[mix(hip,s,.5),.497],[hd,.081],[mix(s,hand,.5),.1],[mix(hip,k,.433),.2],[mix(k,a,.433),.093],[[.03,.02],.029]];if(weight)m.push([hand,.06]);
+  const W=m.reduce((t,q)=>t+q[1],0);return{com:m.reduce((t,q)=>t+q[0][0]*q[1],0)/W,cy:m.reduce((t,q)=>t+q[0][1]*q[1],0)/W,hand,lean}};
+ const max=Math.min(58,15+d);let b=make(max);for(let l=8;l<=max;l++){const q=make(l);if(q.com>=.025){b=q;break}}
+ return{...b,ok:door||b.com>=-.01,pose:{hip,lean:b.lean,a1:a,f1:-tilt,hand:b.hand,wt:weight,look:12}}}
+const block=(ox,l)=>l?`<path d="M${ox-.06*S} ${G}v${-(l/69+.012)*S}h${.07*S}L${ox+.075*S} ${G}z" fill="var(--wood)"/>`:'';
+const post=ox=>rect(ox,.27,0,.045,1.3,'var(--wall)');
+const RUNG=[["Both hands on a doorframe, heels raised",{lift:1.5,door:1}],["Fingertips only, heels raised",{lift:1.5,door:1}],["Weight held out front, heels raised",{lift:1.5,weight:1}],["No hands, heels raised",{lift:1.5}],["Both hands on a doorframe, heels flat",{lift:0,door:1}],["Weight held out front, heels flat",{lift:0,weight:1}],["No hands, heels flat",{lift:0}]];
+const stand=(h=[.03,.45])=>({hip:[-.005,.52],lean:2,a1:[0,.04],f1:0,hand:h,look:0});
+const between=(A,B,t)=>{const o={...A};for(const k in B)o[k]=k in A?mix(A[k],B[k],t):B[k];return o};
+const wallFig=(A,B,extra='')=>t=>{const o=250;return rect(o,.13,0,.7,1.3,'var(--wall)')+floor+extra+body(between(A,B,t),o)};
+const ankOn=(p,h)=>add([.08,h],rot([-.08,.039],p));
+const FIG={
+ wall:wallFig({hip:[-.2,.455],lean:6,a1:[0,.04],a2:[-.4,.095],f2:-32,hand:[.12,.68]},{hip:[-.1,.42],lean:8,a1:[0,.04],a2:[-.4,.11],f2:-42,hand:[.12,.66]}),
+ soleus:wallFig({hip:[-.13,.475],lean:8,a1:[-.3,.04],a2:[0,.04],hand:[.12,.7]},{hip:[-.18,.4],lean:14,a1:[-.3,.04],a2:[0,.04],hand:[.12,.66]}),
+ calf:wallFig({hip:[-.27,.5],lean:6,a1:[-.32,.04],a2:[0,.04],hand:[.12,.7]},{hip:[-.14,.48],lean:10,a1:[-.32,.04],a2:[0,.04],hand:[.12,.7]}),
+ tib:t=>{const o=235;return rect(o,-1,0,.7,1.3,'var(--wall)')+floor+body({hip:[-.2,.475],lean:-4,a1:[0,.04],f1:32*t,hand:[-.16,.45],look:4},o)},
+ step:t=>{const o=205,p=-28+44*t,a=ankOn(p,.13);return post(o)+floor+rect(o,.045,0,.2,.128,'var(--wood)')+body({hip:[a[0]-.005,a[1]+.482],lean:3,a1:a,f1:p,hand:[.28,.72]},o)},
+ rock:t=>{const o=205,g=-46*t;return floor+body({hip:[TH*Math.sin(g*R),.035+TH*Math.cos(g*R)],lean:mix(74,88,t),a1:[-.244,.04],f1:-186,hand:[.31,.025],look:35,eb:1},o)},
+ box:t=>{const o=230;return rect(o,-.36,.2,.24,.035,'var(--wood)')+rect(o,-.35,0,.025,.5,'var(--wood)')+rect(o,-.15,0,.025,.2,'var(--wood)')+floor+body(between(stand([.12,.6]),{hip:[-.21,.29],lean:32,a1:[0,.04],hand:[.24,.5],look:8},t),o)},
+ pry:t=>{const x=(t-.5)*.09,P=(a,b)=>`${220+a*S} ${G-b*S}`,L=(p,w,c)=>`<path d="M${p.map(q=>P(...q)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let r=floor+rect(220,-.09,0,.18,.09,'var(--wood)')+L([[x-.03,.17],[x+.03,.17]],44,'#10233a')+L([[x*1.2-.035,.24],[x*1.2-.05,.4],[x*1.2+.05,.4],[x*1.2+.035,.24]],30,'#fff')+L([[x*1.2,.44],[x*1.2,.5]],14,'#a8683f');
+  for(const s of[-1,1]){const k=[s*.215+x*.5,.3],a=[s*.17,.035];r+=L([[x+s*.05,.17],k],26,'#b97a50')+L([[x+s*.05,.17],[x*.9+s*.125,.235]],29,'#10233a')+L([k,a],18,'#b97a50')+L([a,[s*.215,.018]],12,'#b97a50')+L([[x*1.2+s*.085,.41],[x*.8+s*.14,.31],[x,.36]],12,'#b97a50')+L([[x*1.2+s*.085,.41],[x+s*.115,.35]],16,'#fff')}
+  const[hx,hy]=P(x*1.2,.56).split(' ');return r+`<ellipse cx="${hx}" cy="${hy}" rx="15" ry="19" fill="#b97a50"/><path d="M${hx-15} ${+hy-2}a15 18 0 0 1 30 0q-15-10-30 0z" fill="#2a1a14"/>`},
+ squat:t=>{const c=RUNG[rung()-1][1],o=220,q=squat({ank:rung()>4?26:21,...c}).pose,s=stand(c.door?[.27,.62]:c.weight?[.3,.62]:[.24,.62]);s.a1=q.a1;s.f1=q.f1;s.hip=add(q.a1,[-.005,.482]);s.look=0;
+  return(c.door?post(o):'')+floor+block(o,c.lift)+body(between(s,q,t),o)}
+};
+FIG.test=t=>FIG.wall(t)+`<path d="M281 278h9M281 274v8M290 274v8" stroke="#fff" stroke-width="2"/><text x="296" y="288" font-family="Rubik,sans-serif" font-size="14" fill="#fff">measure toe to wall</text>`;
+/* ---------- content ---------- */
+const V=(id,t)=>({u:'https://www.youtube.com/watch?v='+id,t});
+const M={
+ test:{n:"Check-in: knee to wall",how:["Face a wall, one foot forward, heel glued down.","Touch your knee to the wall over your second toe. Slide back and repeat until the heel wants to lift.","Measure big toe to wall at your last clean rep. Do both sides.","Then time one squat hold on your current ladder step. Stop at 60 seconds. Log it all in the check-ins below."],feel:"Don't cheat the heel. A flattering number just hides your progress later.",v:V('kbzYML05Vac','Knee to Wall Dorsiflexion Lunge Test for the Ankle')},
+ wall:{n:"Knee-to-wall rocks",how:["Face a wall, one foot forward, toes a few inches away.","Drive the knee toward the wall over your second toe, heel down.","Pause one second, then ease back."],feel:"Feel it low in the calf or around the ankle, never as a pinch in front.",v:V('YCKhLjR6ZPw','Knee to Wall: Physio Exercise for Ankle Dorsiflexion')},
+ soleus:{n:"Bent-knee calf stretch",how:["Hands on the wall, working leg behind you.","Keep the back heel down and bend that back knee.","Sink straight down until the low calf pulls."],feel:"Bending the knee shifts the work to the soleus, the deep calf muscle that a deep squat asks most of.",v:V('0WUfFXqbrmc','Bent Knee Soleus Stretch')},
+ calf:{n:"Straight-knee calf stretch",how:["Same setup, back leg straight.","Point the back toes at the wall and press the heel down.","Move your hips toward the wall and breathe."],feel:"This one pulls higher up, in the thick part of the calf.",v:V('MvkFUkOjTQ8','Stretch Tutorial: Standing Wall Soleus And Calf Stretch')},
+ tib:{n:"Wall toe raises",how:["Lean your back on a wall, feet about 12 inches out.","Keep your legs straight and pull your toes up toward your shins.","Lower slowly. No slapping down."],feel:"Your shins will burn. These muscles help pull you forward when you start to tip back.",v:V('dnxy5DhY0Ks','Tibialis Raise (Against Wall)')},
+ step:{n:"Slow heel drops",how:["Stand with the balls of your feet on a stair and hold a rail.","Rise up on both feet.","Take three seconds to lower your heels below the step, then pause for two."],feel:"This builds strength in the stretched position, so you can use the range you're gaining."},
+ rock:{n:"Rock backs",how:["Hands and knees, knees hip-width or a bit wider.","Send your hips toward your heels and keep your back long.","Stop when your low back starts to round, then rock forward."],feel:"It's a squat with gravity turned off. Your hips learn the shape without the risk of falling.",v:V('Lo-eiWPGv-w','Quadruped Rock Backs (Exercise Library)')},
+ pry:{n:"Seated hip opener",how:["Sit on a low stool or a sturdy stack of books, feet wide, toes turned out.","Put your elbows inside your knees, palms together.","Shift slowly side to side, pressing your knees gently outward."],feel:"Raise the seat if your knees or hips complain."},
+ box:{n:"Slow chair squats",how:["Stand in front of a sturdy chair, arms forward.","Take three full seconds to sit.","Touch the seat lightly, then stand up."],feel:"If you drop the last few inches, that's the part you're here to train. Add a cushion and control it."},
+ squat:{n:"Deep squat hold",how:["Set up on your current ladder step, shown here.","Sit down between your heels, knees tracking over your toes.","Stay and breathe slowly through the nose. Use your hands to stand up."],feel:"A wider stance or turned-out toes is allowed. Narrow it a little each week.",v:V('gRx1og2NowI','The secret to hitting your first deep squat is using a door frame for support')}
+};
+const NOTE=["Get honest numbers today. You can't argue with a tape measure.","Calves first. Go easier than your ego wants.","Hips today. Notice whether one side is stiffer.","Easy day. Showing up is the workout.","Heels heavy on every rep, all session.","Today, think about sitting between your heels instead of behind them.","Easy day. One week in. Soreness is fine, sharp pain isn't.","Measure again. Half an inch is real progress.","Try one long exhale at the bottom of each hold.","Slow the chair squats down until they're annoying.","Easy day. Do the calf stretch while the coffee brews.","Spread your toes and press the big one down.","Hold on less than you think you need to.","Easy day. Try the holds barefoot if you haven't yet.","Halfway. Compare with day 1, not with anyone online.","Holds are a full minute now. Split them up if you need to.","Bring your feet in by an inch and see what changes.","Easy day. Take the stretch, skip the heroics.","At the bottom, shift your weight toe to heel and find the middle.","Chest tall, but some forward lean is normal. You need it for balance.","Easy day. Next week is the biggest one.","Check in, then pick your ladder step honestly.","If you're steady, try a thinner book under your heels.","Let your knees travel forward. For this squat, they have to.","Easy day. Sit low while you read something.","Longest holds of the plan. Stand and shake out between each.","One hold today with your feet as narrow as you can manage.","Easy day. Let your calves recover before the last test.","Easy again, on purpose. Tomorrow you measure.","Last check-in. Put day 1 and day 30 side by side, then decide what the next 30 are for."];
+const TESTS=[1,8,15,22,30],type=d=>TESTS.includes(d)?'T':d==29?'E':'EAHEAHE'[(d-1)%7]=='E'?'E':'EAHEAHE'[(d-1)%7];
+const NAME={T:'Check-in',A:'Ankles',H:'Hips',E:'Easy day'};
+function plan(d){const w=Math.min(3,Math.floor((d-1)/7)),y=type(d),r=(id,sets,reps,side)=>({id,sets,reps,side}),h=(id,sets,secs,side)=>({id,sets,secs,side});
+ const hold=h('squat',[4,5,5,6][w],[30,40,60,60][w]);
+ return y=='T'?[r('test',1,1,1),r('rock',2,8),h('squat',2,30)]
+ :y=='A'?[r('wall',2,10,1),r('step',w?3:2,8),r('tib',2,[12,15,15,20][w]),h('soleus',2,w<2?45:60,1),hold]
+ :y=='H'?[r('wall',1,10,1),r('rock',2,10),h('pry',2,[30,40,45,60][w]),r('box',w<2?2:3,[8,10,10,12][w]),hold]
+ :[r('wall',1,10,1),h('calf',1,w<2?45:60,1),h('soleus',1,w<2?45:60,1),h('squat',3,30)]}
+const dose=m=>m.id=='test'?'Both ankles, then one timed hold':`${m.sets} × ${m.secs?m.secs+' seconds':m.reps}${m.side?' each side':''}`;
+const mins=p=>Math.round(p.reduce((t,m)=>t+(m.id=='test'?240:m.sets*(m.side?2:1)*((m.secs||m.reps*(['step','box'].includes(m.id)?6:3.5))+20)),0)/60);
+/* ---------- saved state: each key keeps {v,at}; newest wins ---------- */
+let st={},ref=null,ready=false,busy=false,again=false;const KEY='flat-heels-1';
+try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const val=k=>st[k]?.v,rung=()=>Math.min(7,Math.max(1,+val('rung')||1));
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const put=(k,v)=>{st[k]={v,at:Math.max(Date.now(),(st[k]?.at||0)+1)};local();push()};
+function merge(o){let mine=false;for(const k in o)if(o[k]&&typeof o[k].at==='number'&&(!st[k]||o[k].at>st[k].at))st[k]={...o[k]};for(const k in st)if(!o[k]||st[k].at>o[k].at)mine=true;local();return mine}
+async function push(){if(!ref||!ready)return;if(busy){again=true;return}busy=true;
+ try{await ref.set({items:JSON.stringify(st)});$('save').textContent='Progress saved to your account.'}catch(e){$('save').textContent='Saved in this browser only. The account save failed.'}
+ busy=false;if(again){again=false;push()}}
+/* ---------- render ---------- */
+let day=1,mv=0,timer=null;
+const nextDay=()=>{for(let d=1;d<=30;d++)if(!val('f'+d))return d;return 30};
+const ticks=()=>val('t'+day)||[];
+function drawDays(){const n=[...Array(30)].filter((_,i)=>val('f'+(i+1))).length;
+ $('count').textContent=n?n+' of 30 days done':'Start with day 1';
+ $('days').innerHTML=[...Array(30)].map((_,i)=>{const d=i+1;return`<button data-d="${d}" class="${val('f'+d)?'done ':''}${type(d)=='T'?'test':''}" aria-pressed="${d==day}" aria-label="Day ${d}, ${NAME[type(d)]}${val('f'+d)?', done':''}">${d}</button>`}).join('')}
+function drawList(){const p=plan(day),t=ticks();$('dname').textContent=`Day ${day}: ${NAME[type(day)].toLowerCase()}`;$('dnote').textContent=NOTE[day-1];$('dtime').textContent=`About ${mins(p)} minutes, with rests.`;
+ $('moves').innerHTML=p.map((m,i)=>`<li><button class="pick" data-i="${i}" aria-current="${i==mv}"><b>${M[m.id].n}</b><span>${dose(m)}</span></button><button class="tick" data-i="${i}" aria-pressed="${t.includes(m.id)}" aria-label="${M[m.id].n} done"><i>${t.includes(m.id)?'✓':''}</i></button></li>`).join('');
+ document.querySelectorAll('#feel button').forEach(b=>{const on=val('f'+day)==b.dataset.f;b.classList.toggle('go',on);b.setAttribute('aria-pressed',on)})}
+function drawMove(){stop();const m=plan(day)[mv],x=M[m.id];$('mname').textContent=x.n;$('mdose').textContent=dose(m)+(m.id=='squat'?'. Step '+rung()+': '+RUNG[rung()-1][0].toLowerCase():'');
+ $('how').innerHTML=x.how.map(h=>`<li>${h}</li>`).join('');$('feelit').textContent=x.feel;
+ $('mvid').innerHTML=x.v?`Video: <a href="${x.v.u}">${x.v.t}</a>`:'';$('figA').setAttribute('aria-label','Animated figure: '+x.n);
+ $('run').hidden=$('rst').hidden=!m.secs;$('nxt').textContent=mv<plan(day).length-1?'Done, next move':'Done';clock();frame(performance.now(),1)}
+function drawLad(){$('lad').innerHTML=RUNG.map((r,i)=>`<li><button data-r="${i+1}" aria-pressed="${rung()==i+1}"><b>${i+1}</b><span>${r[0]}</span></button></li>`).join('')}
+function drawLog(){const f=document.activeElement?.id;$('log').tBodies[0].innerHTML=TESTS.map(d=>`<tr><td><b>${d}</b></td>${['l','r','s'].map(k=>`<td><input type="number" inputmode="decimal" min="0" max="${k=='s'?600:12}" step="${k=='s'?1:.25}" id="${k}${d}" aria-label="Day ${d} ${{l:'left inches',r:'right inches',s:'hold seconds'}[k]}"></td>`).join('')}</tr>`).join('');
+ for(const d of TESTS)for(const k of'lrs')$(k+d).value=val(k+d)??'';if(f&&/^[lrs]\d+$/.test(f))$(f)?.focus();delta()}
+function delta(){const o=[];for(const[k,n,u]of[['l','Left ankle','in'],['r','Right ankle','in'],['s','Hold','sec']]){const h=TESTS.map(d=>val(k+d)).filter(v=>typeof v==='number');if(h.length>1){const c=+(h.at(-1)-h[0]).toFixed(2);o.push(`${n}: ${c>0?'+':''}${c} ${u}`)}}$('delta').textContent=o.length?'Since your first check-in. '+o.join(', ')+'.':'Log two check-ins and your change shows up here.'}
+function all(){drawDays();drawList();drawMove();drawLad();drawLog()}
+/* ---------- timer ---------- */
+let ac=null;const beep=(f,n=.18)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+n);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+n)}catch(e){}};
+let T=null;
+function phases(){const m=plan(day)[mv],q=[];if(!m.secs)return q;q.push(['Get set',5]);for(let s=1;s<=m.sets;s++)for(const side of m.side?['left','right']:['']){q.push([`Hold ${s} of ${m.sets}${side&&', '+side}`,m.secs,1]);q.push([m.side?'Switch':'Stand up and rest',m.side?10:30])}q.pop();return q}
+function stop(){clearInterval(timer);timer=null;T=null}
+function clock(){const m=plan(day)[mv];if(!m.secs){$('clock').textContent='';return}const s=T?Math.ceil(T.left/1000):m.secs;$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('run').textContent=timer?'Pause':T?'Resume':'Start timer';if(T)$('mdose').textContent=T.q[T.i][0]}
+function tick(){const now=Date.now();T.left-=now-T.last;T.last=now;while(T&&T.left<=0){T.i++;if(T.i>=T.q.length){stop();beep(880,.6);mark(mv,true);drawMove();$('mdose').textContent='Done. Nice work.';return}T.left+=T.q[T.i][1]*1000;beep(T.q[T.i][2]?880:440,.35)}clock()}
+$('run').onclick=()=>{if(timer){clearInterval(timer);timer=null}else{try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(!T){const q=phases();T={q,i:0,left:q[0][1]*1000}}T.last=Date.now();timer=setInterval(tick,200)}clock()};
+$('rst').onclick=drawMove;
+/* ---------- events ---------- */
+function mark(i,on){const id=plan(day)[i].id,t=ticks().filter(x=>x!=id);if(on)t.push(id);put('t'+day,t);drawList()}
+const go=d=>{day=d;const t=ticks(),i=plan(d).findIndex(m=>!t.includes(m.id));mv=i<0?0:i;$('fmsg').textContent=val('f'+d)?'This day is done. Tap your rating again to undo it.':'';drawDays();drawList();drawMove()};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.d)};
+$('moves').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.className=='tick')mark(i,b.getAttribute('aria-pressed')!='true');else{mv=i;drawList();drawMove();if(innerWidth<821)$('top').nextElementSibling.scrollIntoView()}};
+$('nxt').onclick=()=>{const i=mv;if(i<plan(day).length-1)mv++;mark(i,true);drawMove()};
+$('feel').onclick=e=>{const f=e.target.dataset.f;if(!f)return;const old=val('f'+day);let s;
+ if(old==f){put('f'+day,null);s='Day reopened. Your ladder step stays where it is.'}
+ else{put('f'+day,f);s=`Day ${day} done.`;if(!old){const r=rung(),run=+val('easy')||0;
+  if(f=='easy'){if(run>=1&&r<7){put('rung',r+1);put('easy',0);s+=` Two easy sessions in a row, so you're now on step ${r+1}.`}else{put('easy',run+1);if(r<7)s+=' One more easy session and you move up a step.'}}
+  else{put('easy',0);if(f=='hard'&&r>1){put('rung',r-1);s+=` Dropping back to step ${r-1}. That's training, not failing.`}}}}
+ $('fmsg').textContent=s;drawDays();drawList();drawLad();if(!T)drawMove()};
+$('lad').onclick=e=>{const b=e.target.closest('button');if(b){put('rung',+b.dataset.r);put('easy',0);drawLad();if(!T)drawMove()}};
+$('log').addEventListener('input',e=>{const i=e.target;if(!i.id)return;put(i.id,i.value===''||!i.checkValidity()?null:+i.value);delta()});
+$('mk').onclick=async()=>{$('code').value=JSON.stringify(st);try{await navigator.clipboard.writeText($('code').value);$('cmsg').textContent='Copied.'}catch(e){$('code').select();$('cmsg').textContent='Select the code and copy it.'}};
+$('ld').onclick=()=>{let o;try{o=JSON.parse($('code').value)}catch(e){}if(!o||typeof o!=='object'||Array.isArray(o)||!Object.values(o).every(x=>x&&typeof x.at==='number')){$('cmsg').textContent="That code didn't work. Copy the whole thing and try again.";return}merge(o);all();go(nextDay());$('cmsg').textContent='Loaded.'};
+let sure=0;$('wipe').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('wipe').textContent='Start over'},5000);$('wipe').textContent='Tap again to erase everything';return}clearTimeout(sure);sure=0;$('wipe').textContent='Start over';for(const k in st)st[k]={v:null,at:Date.now()+1};local();push();day=1;mv=0;$('fmsg').textContent='';all();scrollTo(0,0)};
+$('vids').innerHTML=[V('M4kqDYcEljU','Deep Squatting For Beginners: 9 Movements To Learn How To Deep Squat Without Falling Over'),V('PXNtSjxL0v0','Ankle Mobility for a Deep Squat (Fix Dorsiflexion & Heel Lift)'),V('VTTIQRA-6mc','Unlock Your Deep Squat: 11-Minute Ankle Flexibility & Mobility Routine'),V('u0r0b6NK7HY','Squat Problem?! How to Stop Falling Backwards!'),V('YnzWnR-5fic','Adductor Rockbacks, for the inner thighs'),V('HUZimFZJZWU','How to Do the 90/90 Switch for Hip Mobility, hands down behind you at first')].map(v=>`<li><a href="${v.u}">${v.t.replace(/&/g,'&amp;')}</a></li>`).join('');
+/* ---------- animation ---------- */
+let lastF=0;
+function frame(now,force){if(!force&&now-lastF<30)return;lastF=now;const id=plan(day)[mv].id,P=id=='squat'?7000:id=='pry'?5000:id=='soleus'||id=='calf'?6000:4200,u=(now%P)/P,hold=id=='squat'||id=='soleus'||id=='calf'?.6:.15;
+ const up=(1-hold)/2-.04;let t=NS.matches?1:u<up?u/up:u<up+hold?1:u<2*up+hold?1-(u-up-hold)/up:0;if(timer&&T?.q[T.i][2]&&id!='pry')t=1;t=t*t*(3-2*t);$('figA').innerHTML=FIG[id](t)}
+let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe($('figA'));
+const loop=n=>{if(seen&&!NS.matches)frame(n);requestAnimationFrame(loop)};
+/* ---------- why you fall ---------- */
+const aid={};
+function why(){const ank=+$('ank').value,lift=+$('heel').value,q=squat({ank,lift,...aid}),o=215;$('ankv').textContent=ank+'°';$('heelv').textContent=lift?lift+' in':'flat';
+ const cx=o+q.com*S,fig=body(q.pose,o),good=q.ok;
+ $('figB').innerHTML=(aid.door?post(o):'')+floor+block(o,lift)+`<g ${good?'':`transform="rotate(-13 ${o-.04*S} ${G})"`}>${fig}</g>`+(good&&aid.door&&q.com<-.01?'':`<path d="M${cx} ${G-q.cy*S}V${G+4}" stroke="var(--mat)" stroke-width="4" stroke-dasharray="7 6"/><circle cx="${cx}" cy="${G-q.cy*S}" r="8" fill="var(--mat)" stroke="#fff" stroke-width="3"/>`)
+ +`<path d="M${o-.04*S} 280H${o+.112*S}" stroke="#fff" stroke-width="5"/><text x="${o+.13*S}" y="285" font-family="Rubik,sans-serif" font-size="14" fill="#fff">your base</text>`+say(cx<150?cx:20,28,'Red dot: your balance point','start');
+ $('verdict').textContent=aid.door?(q.com<-.01?'Held up by the doorframe. Let go and you go over.':'Balanced. You barely need that doorframe.'):good?'Balanced. Your weight sits over your feet.':'Over you go. Your weight is behind your heels.';
+ document.querySelectorAll('#aids button').forEach(b=>b.setAttribute('aria-pressed',!!aid[b.dataset.a]))}
+$('ank').oninput=$('heel').oninput=why;$('aids').onclick=e=>{const a=e.target.dataset.a;if(!a)return;aid[a]=!aid[a];if(a=='weight'&&aid.weight)aid.door=false;if(a=='door'&&aid.door)aid.weight=false;why()};
+day=nextDay();all();go(day);why();requestAnimationFrame(loop);
+window.claude?.hot?.snapshot?.(()=>({day,mv}));window.claude?.hot?.ready?.(d=>{if(d?.day){go(d.day);mv=d.mv||0;drawList();drawMove()}});
+(async()=>{$('save').textContent='Progress is saved in this browser.';try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id?.();if(!db||!id)return;
+ ref=db.doc('data/users/'+id+'/flat-heels');let first=true;
+ ref.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let o={};try{o=JSON.parse(s.data()?.items||'{}')}catch(e){}
+  const before=JSON.stringify(st),mine=merge(o);if(!s.metadata?.fromCache)ready=true;
+  if(JSON.stringify(st)!==before){const keep=T;drawDays();drawLad();if(!/^[lrs]\d+$/.test(document.activeElement?.id||''))drawLog();if(first&&!keep)go(nextDay());else drawList()}
+  if(ready){first=false;$('save').textContent='Progress saved to your account.';if(mine)push()}},()=>{$('save').textContent='Saved in this browser only.'})}catch(e){}})();
+}
+</script></body></html>
