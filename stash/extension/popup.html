@@ -15,7 +15,12 @@
 
     <!-- Auth View -->
     <div id="auth-view" class="view hidden">
-      <button type="button" class="btn primary full-width" id="google-btn">Continue with Google</button>
+      <form id="key-form">
+        <label for="key-input">GitHub key</label>
+        <input type="password" id="key-input" placeholder="github_pat_…" required>
+        <button class="btn primary">Connect</button>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Make a key on GitHub</a>
+      </form>
       <p id="auth-error" class="error"></p>
     </div>
 
@@ -36,7 +41,7 @@
 
       <!-- Recent Saves -->
       <div class="recent">
-        <h2>Recent Saves</h2>
+        <h2>Saved from this browser</h2>
         <div id="saves-list" class="saves-list">
           <p class="empty">Loading...</p>
         </div>

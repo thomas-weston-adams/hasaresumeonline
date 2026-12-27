@@ -2023,3 +2023,17 @@ input, select {
   grid-column: 1 / -1;
   width: 100%;
 }
+
+.key-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.key-form input {
+  padding: 12px 16px;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.key-help { margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+.sync-note { font-size: 13px; color: var(--text-secondary); }
+button.tag { border: none; font-family: inherit; cursor: pointer; }
+.key-help a { color: var(--primary); text-decoration: underline; }

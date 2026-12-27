@@ -1,8 +1,8 @@
 // Keeps the app shell available offline. Saved data always comes from the network.
 const CACHE = 'stash-v1';
 const SHELL = [
-  './', 'save.html', 'styles.css', 'save.css', 'config.js', 'common.js', 'app.js', 'save.js',
-  'manifest.json', 'vendor/supabase.js', 'vendor/marked.js', 'vendor/purify.js', 'icons/icon192.png',
+  './', 'save.html', 'styles.css', 'save.css', 'config.js', 'github.js', 'common.js', 'app.js', 'save.js',
+  'manifest.json', 'vendor/marked.js', 'vendor/purify.js', 'icons/icon192.png',
 ];
 
 self.addEventListener('install', (event) => {

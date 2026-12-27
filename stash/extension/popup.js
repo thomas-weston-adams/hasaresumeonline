@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const send = (action) => chrome.runtime.sendMessage({ action });
+const send = (action, extra) => chrome.runtime.sendMessage({ action, ...extra });
 
 function showView(signedIn) {
   $('auth-view').classList.toggle('hidden', signedIn);
@@ -15,9 +15,8 @@ function emptyList(text) {
 }
 
 async function loadRecentSaves() {
-  const { success, saves, error } = await send('getRecentSaves');
-  if (!success) return emptyList(error);
-  if (!saves.length) return emptyList('No saves yet. Save your first page!');
+  const { recent: saves } = await send('getState');
+  if (!saves.length) return emptyList('Nothing saved from this browser yet.');
 
   $('saves-list').replaceChildren(...saves.map((save) => {
     const item = document.createElement('div');
@@ -35,13 +34,13 @@ async function loadRecentSaves() {
   }));
 }
 
-$('google-btn').addEventListener('click', async () => {
-  $('google-btn').disabled = true;
+$('key-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
   $('auth-error').textContent = '';
-  const { success, error } = await send('signIn');
-  $('google-btn').disabled = false;
-  if (success) showView(true);
-  else $('auth-error').textContent = error;
+  const { success, error } = await send('signIn', { key: $('key-input').value });
+  if (!success) return void ($('auth-error').textContent = error);
+  $('key-input').value = '';
+  showView(true);
 });
 
 $('signout-btn').addEventListener('click', async () => {
@@ -54,9 +53,9 @@ $('save-page-btn').addEventListener('click', async () => {
   $('save-page-btn').disabled = true;
   $('save-error').textContent = '';
   label.textContent = 'Saving…';
-  const { success, error } = await send('savePage');
+  const { success, message, error } = await send('savePage');
   $('save-page-btn').disabled = false;
-  label.textContent = success ? 'Saved' : 'Save This Page';
+  label.textContent = success ? message : 'Save This Page';
   if (success) loadRecentSaves();
   else $('save-error').textContent = error;
 });
@@ -66,4 +65,4 @@ $('open-app-link').addEventListener('click', (e) => {
   chrome.tabs.create({ url: CONFIG.WEB_APP_URL });
 });
 
-send('getSession').then(({ signedIn }) => showView(signedIn));
+send('getState').then(({ signedIn }) => showView(signedIn));

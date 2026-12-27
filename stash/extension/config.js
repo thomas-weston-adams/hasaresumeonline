@@ -1,6 +1,4 @@
-// Use the same two Supabase values as docs/stash/config.js. Both are public.
-const CONFIG = {
-  SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
-  SUPABASE_KEY: 'YOUR_PUBLISHABLE_KEY',
-  WEB_APP_URL: 'https://tommyhasaresume.online/stash/',
-};
+// The private repo that holds the saves. The key that opens it is never stored
+// in this public code; you paste it once per device.
+const CONFIG = { DATA_REPO: 'thomas-weston-adams/stash-data' };
+CONFIG.WEB_APP_URL = 'https://tommyhasaresume.online/stash/';

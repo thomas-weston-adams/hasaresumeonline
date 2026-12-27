@@ -1,18 +1,14 @@
-// Stash web app. Sign-in is Google only; the database admits one account.
+// Stash web app. The whole library is held in memory and synced with GitHub.
 class StashApp {
   constructor() {
-    this.supabase = null;
-    this.user = null;
+    this.repo = null;
+    this.all = []; // every save; this.saves is what's on screen
+    this.currentTag = null;
     this.currentView = 'all';
     this.currentSave = null;
     this.saves = [];
     this.tags = [];
-    this.folders = [];
     this.pendingKindleImport = null; // Stores parsed highlights before import
-
-    // Audio player state
-    this.audio = null;
-    this.isPlaying = false;
 
     this.init();
   }
@@ -20,47 +16,39 @@ class StashApp {
   async init() {
     this.loadTheme();
     this.bindEvents();
-    this.supabase = createStashClient();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
-    // Google sends a refused sign-in back with the reason in the address.
-    const params = new URLSearchParams(location.search);
-    const refused = params.get('error_description');
-    if (refused) {
-      document.getElementById('auth-error').textContent = `Sign-in refused: ${refused}`;
-      history.replaceState(null, '', location.pathname);
-    }
-
-    // Supabase asks that this callback not await its own calls, hence setTimeout.
-    this.supabase.auth.onAuthStateChange((event, session) => {
-      setTimeout(() => this.onSession(session), 0);
-    });
+    this.repo = openRepo();
+    if (this.repo) this.start();
+    else this.showAuthScreen();
   }
 
-  async onSession(session) {
-    if (!session) {
-      this.user = null;
-      this.saves = [];
-      document.getElementById('saves-container').innerHTML = '';
-      this.closeReadingPane();
-      this.showAuthScreen();
-      return;
-    }
-    if (this.user?.id === session.user.id) return; // token refresh, nothing new
-    this.user = session.user;
+  // Show this device's copy at once, then catch up with GitHub.
+  async start() {
     this.showMainScreen();
-    this.loadData();
+    this.all = [...(await Library.cached()).values()];
+    this.refresh();
+    await this.sync();
+  }
 
-    // Send anything shared while offline or signed out.
-    if (Outbox.read().length) {
-      try {
-        const saved = await Outbox.flush(this.supabase);
-        this.loadSaves();
-        await enrich(this.supabase, saved);
-        this.loadSaves();
-      } catch (err) {
-        console.error('Queued shares not sent yet:', err);
-      }
+  async sync() {
+    const note = document.getElementById('sync-note');
+    note.textContent = 'Syncing…';
+    try {
+      await Outbox.flush(this.repo);
+      this.all = await Library.sync(this.repo);
+      note.textContent = '';
+      this.refresh();
+    } catch (err) {
+      note.textContent = navigator.onLine ? err.message : "Offline: showing this device's copy";
     }
+  }
+
+  refresh() {
+    this.renderTags();
+    const query = document.getElementById('search-input').value;
+    if (query.trim()) this.search(query);
+    else this.setView(this.currentView);
   }
 
   // Theme Management
@@ -100,7 +88,15 @@ class StashApp {
       if (e.target.tagName === 'IMG') e.target.style.display = 'none';
     }, true);
 
-    document.getElementById('google-btn').addEventListener('click', () => this.signIn());
+    document.getElementById('key-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.signIn();
+    });
+
+    // Pick up saves made on another device when you come back to the app.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.repo && !this.currentSave) this.sync();
+    });
 
     document.getElementById('signout-btn').addEventListener('click', () => {
       this.signOut();
@@ -174,11 +170,6 @@ class StashApp {
       });
     });
 
-    // Add folder
-    document.getElementById('add-folder-btn').addEventListener('click', () => {
-      this.addFolder();
-    });
-
     // Theme toggle
     document.getElementById('theme-toggle').addEventListener('click', () => {
       this.toggleTheme();
@@ -191,25 +182,6 @@ class StashApp {
         this.updateReadingProgress();
       });
     }
-
-    // Audio player controls
-    document.getElementById('audio-play-btn').addEventListener('click', () => {
-      this.toggleAudioPlayback();
-    });
-
-    document.getElementById('audio-speed').addEventListener('change', (e) => {
-      if (this.audio) {
-        this.audio.playbackRate = parseFloat(e.target.value);
-      }
-    });
-
-    document.getElementById('audio-progress-bar').addEventListener('click', (e) => {
-      if (this.audio && this.audio.duration) {
-        const rect = e.target.getBoundingClientRect();
-        const percent = (e.clientX - rect.left) / rect.width;
-        this.audio.currentTime = percent * this.audio.duration;
-      }
-    });
 
     // Kindle Import
     document.getElementById('kindle-import-btn').addEventListener('click', () => {
@@ -263,30 +235,6 @@ class StashApp {
       }
     });
 
-    // Digest Settings Modal
-    const digestModal = document.getElementById('digest-modal');
-
-    document.getElementById('digest-settings-btn').addEventListener('click', () => {
-      this.showDigestModal();
-    });
-
-    digestModal.querySelector('.modal-overlay').addEventListener('click', () => {
-      this.hideDigestModal();
-    });
-    digestModal.querySelector('.modal-close-btn').addEventListener('click', () => {
-      this.hideDigestModal();
-    });
-    document.getElementById('digest-cancel-btn').addEventListener('click', () => {
-      this.hideDigestModal();
-    });
-    document.getElementById('digest-save-btn').addEventListener('click', () => {
-      this.saveDigestPreferences();
-    });
-
-    // Toggle enabled/disabled state of options
-    document.getElementById('digest-enabled').addEventListener('change', () => {
-      this.updateDigestOptionsState();
-    });
   }
 
   showAuthScreen() {
@@ -300,76 +248,51 @@ class StashApp {
   }
 
   async signIn() {
-    const { error } = await signInWithGoogle(this.supabase, './');
-    if (error) document.getElementById('auth-error').textContent = error.message;
+    const input = document.getElementById('key-input');
+    const error = document.getElementById('auth-error');
+    error.textContent = '';
+    try {
+      this.repo = await connect(input.value);
+      input.value = '';
+      this.start();
+    } catch (err) {
+      error.textContent = err.message;
+    }
   }
 
   async signOut() {
-    await this.supabase.auth.signOut();
+    const waiting = Outbox.read().length;
+    if (waiting && !confirm(`${waiting} unsent item(s) will stay on this device until you sign in again. Sign out?`)) return;
+    localStorage.removeItem(KEY);
+    await Library.clear();
+    this.repo = null;
+    this.all = [];
+    this.saves = [];
+    document.getElementById('saves-container').innerHTML = '';
+    this.closeReadingPane();
+    this.showAuthScreen();
   }
 
-  async loadData() {
-    await Promise.all([
-      this.loadSaves(),
-      this.loadTags(),
-      this.loadFolders(),
-    ]);
+  loadSaves() {
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const filters = {
+      highlights: (s) => s.highlight,
+      articles: (s) => !s.highlight,
+      archived: (s) => s.is_archived,
+      weekly: (s) => s.created_at >= weekAgo,
+      tag: (s) => s.tags?.includes(this.currentTag),
+    };
+    this.showSaves(this.all.filter(filters[this.currentView] || ((s) => !s.is_archived)));
   }
 
-  async loadSaves() {
-    const container = document.getElementById('saves-container');
-    const loading = document.getElementById('loading');
-    const empty = document.getElementById('empty-state');
+  showSaves(saves) {
+    const [column, direction] = document.getElementById('sort-select').value.split('.');
+    const sign = direction === 'asc' ? 1 : -1;
+    this.saves = saves.sort((a, b) => sign * (a[column] || '').localeCompare(b[column] || ''));
 
-    loading.classList.remove('hidden');
-    container.innerHTML = '';
-
-    const sortValue = document.getElementById('sort-select').value;
-    const [column, direction] = sortValue.split('.');
-
-    let query = this.supabase
-      .from('saves')
-      .select('*')
-      .order(column, { ascending: direction === 'asc' });
-
-    // Apply view filters
-    if (this.currentView === 'highlights') {
-      query = query.not('highlight', 'is', null);
-    } else if (this.currentView === 'articles') {
-      query = query.is('highlight', null);
-    } else if (this.currentView === 'archived') {
-      query = query.eq('is_archived', true);
-    } else if (this.currentView === 'weekly') {
-      // Weekly review - get this week's saves
-      const weekAgo = new Date();
-      weekAgo.setDate(weekAgo.getDate() - 7);
-      query = query.gte('created_at', weekAgo.toISOString());
-    } else {
-      query = query.eq('is_archived', false);
-    }
-
-    const { data, error } = await query;
-
-    loading.classList.add('hidden');
-
-    if (error) {
-      console.error('Error loading saves:', error);
-      return;
-    }
-
-    this.saves = data || [];
-
-    if (this.saves.length === 0) {
-      empty.classList.remove('hidden');
-    } else {
-      empty.classList.add('hidden');
-      // Use special rendering for weekly view
-      if (this.currentView === 'weekly') {
-        this.renderWeeklyReview();
-      } else {
-        this.renderSaves();
-      }
-    }
+    document.getElementById('empty-state').classList.toggle('hidden', this.saves.length > 0);
+    if (this.currentView === 'weekly' && this.saves.length) this.renderWeeklyReview();
+    else this.renderSaves();
   }
 
   renderSaves() {
@@ -434,20 +357,9 @@ class StashApp {
     // Get unique sites
     const sites = [...new Set(this.saves.map(s => s.site_name).filter(Boolean))];
 
-    // Pick a random "rediscovery" from older saves
-    let rediscovery = null;
-    const allSavesQuery = this.supabase
-      .from('saves')
-      .select('*')
-      .lt('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-      .limit(50);
-
-    allSavesQuery.then(({ data }) => {
-      if (data && data.length > 0) {
-        rediscovery = data[Math.floor(Math.random() * data.length)];
-        this.updateRediscovery(rediscovery);
-      }
-    });
+    // Pick a random "rediscovery" from saves over a month old
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const older = this.all.filter((s) => s.created_at < monthAgo);
 
     container.innerHTML = `
       <div class="weekly-review">
@@ -486,7 +398,7 @@ class StashApp {
 
         <div class="weekly-section" id="rediscovery-section">
           <h4>Rediscover</h4>
-          <p class="weekly-rediscovery-hint">Loading a random gem from your archive...</p>
+          <p class="weekly-rediscovery-hint">Nothing over a month old yet.</p>
         </div>
 
         <div class="weekly-section">
@@ -507,6 +419,8 @@ class StashApp {
         if (save) this.openReadingPane(save);
       });
     });
+
+    if (older.length) this.updateRediscovery(older[Math.floor(Math.random() * older.length)]);
   }
 
   updateRediscovery(save) {
@@ -577,47 +491,34 @@ class StashApp {
     return `${weekAgo.toLocaleDateString('en-US', options)} - ${now.toLocaleDateString('en-US', options)}`;
   }
 
-  async loadTags() {
-    const { data } = await this.supabase
-      .from('tags')
-      .select('*')
-      .order('name');
-
-    this.tags = data || [];
-    this.renderTags();
-  }
-
   renderTags() {
+    const tags = [...new Set(this.all.flatMap((s) => s.tags || []))].sort((a, b) => a.localeCompare(b));
     const container = document.getElementById('tags-list');
-    container.innerHTML = this.tags.map(tag => `
-      <span class="tag" data-id="${tag.id}">${this.escapeHtml(tag.name)}</span>
-    `).join('');
-
-    container.querySelectorAll('.tag').forEach(el => {
+    container.replaceChildren(...tags.map((name) => {
+      const el = document.createElement('button');
+      el.className = 'tag';
+      el.textContent = name;
       el.addEventListener('click', () => {
-        // TODO: Filter by tag
+        this.currentTag = name;
+        this.setView('tag');
+        document.querySelector('.sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('open');
       });
-    });
+      return el;
+    }));
   }
 
-  async loadFolders() {
-    const { data } = await this.supabase
-      .from('folders')
-      .select('*')
-      .order('name');
-
-    this.folders = data || [];
-    this.renderFolders();
-  }
-
-  renderFolders() {
-    const container = document.getElementById('folders-list');
-    container.innerHTML = this.folders.map(folder => `
-      <a href="#" class="nav-item" data-folder="${folder.id}">
-        <span style="color: ${this.escapeHtml(folder.color)}">📁</span>
-        ${this.escapeHtml(folder.name)}
-      </a>
-    `).join('');
+  renderSaveTags() {
+    const list = document.getElementById('reading-tags-list');
+    list.replaceChildren(...(this.currentSave.tags || []).map((name) => {
+      const el = document.createElement('button');
+      el.className = 'tag';
+      el.textContent = `${name} ×`;
+      el.title = 'Remove tag';
+      el.addEventListener('click', () =>
+        this.change({ tags: this.currentSave.tags.filter((t) => t !== name) }));
+      return el;
+    }));
   }
 
   setView(view) {
@@ -637,6 +538,7 @@ class StashApp {
       archived: 'Archived',
       stats: 'Stats',
       weekly: 'Weekly Review',
+      tag: `Tag: ${this.currentTag}`,
     };
     document.getElementById('view-title').textContent = titles[view] || 'Saves';
 
@@ -649,19 +551,16 @@ class StashApp {
     }
   }
 
-  async search(query) {
-    if (!query.trim()) {
-      this.loadSaves();
-      return;
-    }
-
-    const { data } = await this.supabase.rpc('search_saves', {
-      search_query: query,
-      user_uuid: this.user.id,
-    });
-
-    this.saves = data || [];
-    document.getElementById('empty-state').classList.add('hidden');
+  // Every word must appear somewhere in the save. Archived ones count too.
+  search(query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return this.loadSaves();
+    this.saves = this.all.filter((s) => {
+      const text = [s.title, s.excerpt, s.highlight, s.content, s.site_name, s.author, ...(s.tags || [])]
+        .join(' ').toLowerCase();
+      return words.every((w) => text.includes(w));
+    }).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    document.getElementById('empty-state').classList.toggle('hidden', this.saves.length > 0);
     this.renderSaves();
   }
 
@@ -669,27 +568,12 @@ class StashApp {
     this.currentSave = save;
     const pane = document.getElementById('reading-pane');
 
-    // Stop any existing audio
-    this.stopAudio();
-
     document.getElementById('reading-title').textContent = save.title || 'Untitled';
     document.getElementById('reading-meta').innerHTML = `
       ${this.escapeHtml(save.site_name)} ${save.author ? `· ${this.escapeHtml(save.author)}` : ''} · ${new Date(save.created_at).toLocaleDateString()}
     `;
 
-    // Handle audio player visibility
-    const audioPlayer = document.getElementById('audio-player');
-    const audioGenerating = document.getElementById('audio-generating');
-
-    if (save.audio_url) {
-      // Audio is ready - show player
-      audioPlayer.classList.remove('hidden');
-      audioGenerating.classList.add('hidden');
-      this.initAudio(save.audio_url);
-    } else {
-      audioPlayer.classList.add('hidden');
-      audioGenerating.classList.add('hidden');
-    }
+    this.renderSaveTags();
 
     if (save.highlight) {
       document.getElementById('reading-body').innerHTML = `
@@ -721,8 +605,6 @@ class StashApp {
   closeReadingPane() {
     const pane = document.getElementById('reading-pane');
     pane.classList.remove('open');
-    // Stop audio when closing
-    this.stopAudio();
     // Reset progress bar
     const progressFill = document.getElementById('reading-progress-fill');
     if (progressFill) progressFill.style.width = '0%';
@@ -751,193 +633,55 @@ class StashApp {
     }
   }
 
-  // Audio player methods
-  async initAudio(url) {
-    this.stopAudio();
-
-    // Extract filename from URL and get a signed URL
-    const filename = url.split('/').pop();
-    const signedUrl = await this.getSignedAudioUrl(filename);
-
-    if (!signedUrl) {
-      console.error('Failed to get signed URL for audio');
-      return;
+  // Change the open save: on GitHub first, then on screen.
+  async change(changes) {
+    const save = this.currentSave;
+    if (!save) return false;
+    try {
+      await this.repo.update(save.id, changes);
+    } catch (err) {
+      alert(`Not changed: ${err.message}`);
+      return false;
     }
-
-    this.audio = new Audio(signedUrl);
-    this.isPlaying = false;
-
-    // Reset UI
-    document.getElementById('audio-progress').style.width = '0%';
-    document.getElementById('audio-current').textContent = '0:00';
-    document.getElementById('audio-duration').textContent = '0:00';
-    document.getElementById('audio-speed').value = '1';
-    this.updatePlayButton();
-
-    // Set up event listeners
-    this.audio.addEventListener('loadedmetadata', () => {
-      document.getElementById('audio-duration').textContent = this.formatTime(this.audio.duration);
-    });
-
-    this.audio.addEventListener('timeupdate', () => {
-      const progress = (this.audio.currentTime / this.audio.duration) * 100;
-      document.getElementById('audio-progress').style.width = `${progress}%`;
-      document.getElementById('audio-current').textContent = this.formatTime(this.audio.currentTime);
-    });
-
-    this.audio.addEventListener('ended', () => {
-      this.isPlaying = false;
-      this.updatePlayButton();
-    });
-
-    this.audio.addEventListener('error', (e) => {
-      console.error('Audio error:', e);
-    });
-  }
-
-  toggleAudioPlayback() {
-    if (!this.audio) return;
-
-    if (this.isPlaying) {
-      this.audio.pause();
-      this.isPlaying = false;
-    } else {
-      this.audio.play();
-      this.isPlaying = true;
-    }
-    this.updatePlayButton();
-  }
-
-  stopAudio() {
-    if (this.audio) {
-      this.audio.pause();
-      this.audio.src = '';
-      this.audio = null;
-      this.isPlaying = false;
-      this.updatePlayButton();
-    }
-  }
-
-  updatePlayButton() {
-    const playIcon = document.querySelector('#audio-play-btn .play-icon');
-    const pauseIcon = document.querySelector('#audio-play-btn .pause-icon');
-
-    if (this.isPlaying) {
-      playIcon.classList.add('hidden');
-      pauseIcon.classList.remove('hidden');
-    } else {
-      playIcon.classList.remove('hidden');
-      pauseIcon.classList.add('hidden');
-    }
-  }
-
-  formatTime(seconds) {
-    if (!seconds || isNaN(seconds)) return '0:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
-
-  async getSignedAudioUrl(path) {
-    // Get a signed URL for the audio file (valid for 1 hour)
-    const { data, error } = await this.supabase.storage
-      .from('audio')
-      .createSignedUrl(path, 3600);
-
-    if (error) {
-      console.error('Error getting signed URL:', error);
-      return null;
-    }
-    return data.signedUrl;
+    Object.assign(save, changes);
+    if (this.currentSave === save) this.renderSaveTags();
+    this.refresh();
+    return true;
   }
 
   async toggleArchive() {
-    if (!this.currentSave) return;
-
-    const newValue = !this.currentSave.is_archived;
-    await this.supabase
-      .from('saves')
-      .update({ is_archived: newValue })
-      .eq('id', this.currentSave.id);
-
-    this.currentSave.is_archived = newValue;
-    this.loadSaves();
-    if (newValue) this.closeReadingPane();
+    const is_archived = !this.currentSave?.is_archived;
+    if (await this.change({ is_archived }) && is_archived) this.closeReadingPane();
   }
 
   async toggleFavorite() {
-    if (!this.currentSave) return;
-
-    const newValue = !this.currentSave.is_favorite;
-    await this.supabase
-      .from('saves')
-      .update({ is_favorite: newValue })
-      .eq('id', this.currentSave.id);
-
-    this.currentSave.is_favorite = newValue;
-    document.getElementById('favorite-btn').classList.toggle('active', newValue);
+    const is_favorite = !this.currentSave?.is_favorite;
+    if (await this.change({ is_favorite })) {
+      document.getElementById('favorite-btn').classList.toggle('active', is_favorite);
+    }
   }
 
   async deleteSave() {
-    if (!this.currentSave) return;
-
-    if (!confirm('Delete this save? This cannot be undone.')) return;
-
-    await this.supabase
-      .from('saves')
-      .delete()
-      .eq('id', this.currentSave.id);
-
+    const save = this.currentSave;
+    if (!save || !confirm("Delete this save? It leaves your library, but GitHub's history keeps a copy.")) return;
+    try {
+      await this.repo.remove(save.id);
+    } catch (err) {
+      if (err.status !== 404) return alert(`Not deleted: ${err.message}`);
+    }
+    this.all = this.all.filter((s) => s.id !== save.id);
     this.closeReadingPane();
-    this.loadSaves();
+    this.refresh();
   }
 
   async addTagToSave() {
-    if (!this.currentSave) return;
-
-    const tagName = prompt('Enter tag name:');
-    if (!tagName?.trim()) return;
-
-    // Get or create tag
-    let { data: existingTag } = await this.supabase
-      .from('tags')
-      .select('*')
-      .eq('name', tagName.trim())
-      .single();
-
-    if (!existingTag) {
-      const { data: newTag } = await this.supabase
-        .from('tags')
-        .insert({ user_id: this.user.id, name: tagName.trim() })
-        .select()
-        .single();
-      existingTag = newTag;
-    }
-
-    if (existingTag) {
-      await this.supabase
-        .from('save_tags')
-        .insert({ save_id: this.currentSave.id, tag_id: existingTag.id });
-
-      this.loadTags();
-    }
+    const name = prompt('Tag name:')?.trim();
+    const tags = this.currentSave?.tags || [];
+    if (name && !tags.includes(name)) await this.change({ tags: [...tags, name] });
   }
 
-  async addFolder() {
-    const name = prompt('Folder name:');
-    if (!name?.trim()) return;
-
-    await this.supabase
-      .from('folders')
-      .insert({ user_id: this.user.id, name: name.trim() });
-
-    this.loadFolders();
-  }
-
-  async showStats() {
-    const { data: saves } = await this.supabase
-      .from('saves')
-      .select('created_at, highlight, is_archived');
+  showStats() {
+    const saves = this.all;
 
     const totalSaves = saves?.length || 0;
     const highlights = saves?.filter(s => s.highlight)?.length || 0;
@@ -946,7 +690,7 @@ class StashApp {
 
     // Group by month
     const byMonth = {};
-    saves?.forEach(s => {
+    [...saves].sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach(s => {
       const month = new Date(s.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
       byMonth[month] = (byMonth[month] || 0) + 1;
     });
@@ -993,32 +737,15 @@ class StashApp {
   }
 
   // Kindle Highlights View
-  async loadKindleHighlights() {
+  loadKindleHighlights() {
     const container = document.getElementById('saves-container');
-    const loading = document.getElementById('loading');
     const empty = document.getElementById('empty-state');
-
-    loading.classList.remove('hidden');
     container.innerHTML = '';
+    const data = this.all.filter((s) => s.source === 'kindle');
 
-    const { data, error } = await this.supabase
-      .from('saves')
-      .select('*')
-      .eq('source', 'kindle')
-      .order('title', { ascending: true });
-
-    loading.classList.add('hidden');
-
-    if (error) {
-      console.error('Error loading Kindle highlights:', error);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      empty.classList.remove('hidden');
-      document.querySelector('.empty-icon').textContent = '📚';
-      document.querySelector('.empty-state h3').textContent = 'No Kindle highlights yet';
-      document.querySelector('.empty-state p').textContent = 'Import your Kindle highlights using the "Import Kindle" button in the sidebar, or sync from the Chrome extension.';
+    if (data.length === 0) {
+      container.innerHTML = '<p>No Kindle highlights yet. Use "Import Kindle" in the menu.</p>';
+      empty.classList.add('hidden');
       return;
     }
 
@@ -1113,20 +840,15 @@ class StashApp {
   }
 
   async clearKindleData() {
-    const count = this.saves?.length || 0;
+    const kindle = this.all.filter((s) => s.source === 'kindle');
+    const count = kindle.length;
     if (!confirm(`Delete all ${count} Kindle highlights? This cannot be undone.`)) {
       return;
     }
 
     try {
-      const { error } = await this.supabase
-        .from('saves')
-        .delete()
-        .eq('source', 'kindle');
-
-      if (error) throw error;
-
-      alert('All Kindle data cleared. You can now re-sync from the Chrome extension.');
+      await this.repo.commit('Delete Kindle highlights', kindle.map((s) => this.repo.entry(s.id)));
+      this.all = this.all.filter((s) => s.source !== 'kindle');
       this.loadKindleHighlights();
     } catch (err) {
       console.error('Error clearing Kindle data:', err);
@@ -1223,13 +945,10 @@ class StashApp {
       }
 
       // Check for duplicates against existing saves
-      const { data: existingSaves } = await this.supabase
-        .from('saves')
-        .select('highlight, title')
-        .not('highlight', 'is', null);
+      const existingSaves = this.all.filter((s) => s.highlight);
 
       const existingSet = new Set(
-        (existingSaves || []).map(s => `${s.highlight}|||${s.title}`)
+        existingSaves.map(s => `${s.highlight}|||${s.title}`)
       );
 
       let duplicateCount = 0;
@@ -1353,27 +1072,26 @@ class StashApp {
 
     try {
       // Prepare saves for batch insert
-      const saves = this.pendingKindleImport.map(h => ({
-        user_id: this.user.id,
+      const prepared = await Promise.all(this.pendingKindleImport.map(h => prepareSave({
         title: h.title,
         author: h.author,
         highlight: h.highlight,
         site_name: 'Kindle',
         source: 'kindle',
         created_at: h.addedAt || new Date().toISOString(),
-      }));
+      })));
+      // My Clippings.txt repeats itself; the same highlight has the same id.
+      const saves = [...new Map(prepared.map((s) => [s.id, s])).values()];
 
-      // Insert in batches of 50 to avoid request size limits
-      const batchSize = 50;
-      for (let i = 0; i < saves.length; i += batchSize) {
-        const batch = saves.slice(i, i + batchSize);
-        const { error } = await this.supabase.from('saves').insert(batch);
-        if (error) throw error;
+      for (let i = 0; i < saves.length; i += 500) {
+        const batch = saves.slice(i, i + 500);
+        await this.repo.commit('Import Kindle highlights', batch.map((s) => this.repo.entry(s.id, s)));
+        this.all.push(...batch);
       }
 
       // Success - close modal and refresh
       this.hideKindleImportModal();
-      this.loadSaves();
+      this.refresh();
 
       alert(`Successfully imported ${saves.length} highlights!`);
 
@@ -1412,123 +1130,6 @@ class StashApp {
 
     // Fallback if marked isn't loaded
     return `<div style="white-space: pre-wrap;">${this.escapeHtml(text)}</div>`;
-  }
-
-  // Digest Settings Methods
-  showDigestModal() {
-    const modal = document.getElementById('digest-modal');
-    modal.classList.remove('hidden');
-    this.loadDigestPreferences();
-  }
-
-  hideDigestModal() {
-    const modal = document.getElementById('digest-modal');
-    modal.classList.add('hidden');
-    document.getElementById('digest-status').classList.add('hidden');
-  }
-
-  async loadDigestPreferences() {
-    try {
-      const { data, error } = await this.supabase
-        .from('user_preferences')
-        .select('*')
-        .eq('user_id', this.user.id)
-        .single();
-
-      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows
-        throw error;
-      }
-
-      // Populate form with existing preferences or defaults
-      const prefs = data || {};
-      document.getElementById('digest-enabled').checked = prefs.digest_enabled || false;
-      document.getElementById('digest-email').value = prefs.digest_email || '';
-      document.getElementById('digest-day').value = prefs.digest_day ?? 0;
-      document.getElementById('digest-hour').value = prefs.digest_hour ?? 9;
-
-      // Update UI state
-      this.updateDigestOptionsState();
-
-    } catch (error) {
-      console.error('Error loading digest preferences:', error);
-    }
-  }
-
-  updateDigestOptionsState() {
-    const enabled = document.getElementById('digest-enabled').checked;
-    const options = document.getElementById('digest-options');
-    const schedule = document.getElementById('digest-schedule-group');
-
-    if (enabled) {
-      options.classList.remove('disabled');
-      schedule.classList.remove('disabled');
-    } else {
-      options.classList.add('disabled');
-      schedule.classList.add('disabled');
-    }
-  }
-
-  async saveDigestPreferences() {
-    const status = document.getElementById('digest-status');
-    const saveBtn = document.getElementById('digest-save-btn');
-
-    const enabled = document.getElementById('digest-enabled').checked;
-    const email = document.getElementById('digest-email').value.trim();
-    const day = parseInt(document.getElementById('digest-day').value);
-    const hour = parseInt(document.getElementById('digest-hour').value);
-
-    // Validate email if enabled
-    if (enabled && !email) {
-      status.textContent = 'Please enter an email address';
-      status.className = 'digest-status error';
-      status.classList.remove('hidden');
-      return;
-    }
-
-    if (enabled && !email.includes('@')) {
-      status.textContent = 'Please enter a valid email address';
-      status.className = 'digest-status error';
-      status.classList.remove('hidden');
-      return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Saving...';
-
-    try {
-      // Upsert preferences (insert or update)
-      const { error } = await this.supabase
-        .from('user_preferences')
-        .upsert({
-          user_id: this.user.id,
-          digest_enabled: enabled,
-          digest_email: email || null,
-          digest_day: day,
-          digest_hour: hour,
-        }, {
-          onConflict: 'user_id'
-        });
-
-      if (error) throw error;
-
-      status.textContent = enabled
-        ? 'Digest enabled! You\'ll receive emails weekly.'
-        : 'Digest disabled. You won\'t receive emails.';
-      status.className = 'digest-status success';
-      status.classList.remove('hidden');
-
-      // Close modal after delay
-      setTimeout(() => this.hideDigestModal(), 1500);
-
-    } catch (error) {
-      console.error('Error saving digest preferences:', error);
-      status.textContent = 'Error saving preferences. Please try again.';
-      status.className = 'digest-status error';
-      status.classList.remove('hidden');
-    } finally {
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'Save Settings';
-    }
   }
 }
 

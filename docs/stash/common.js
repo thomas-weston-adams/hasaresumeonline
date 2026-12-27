@@ -1,16 +1,18 @@
 // Shared by the main app (index.html) and the share page (save.html).
 
-function createStashClient() {
-  return window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {
-    auth: { flowType: 'pkce', storageKey: 'stash-session' },
-  });
+const KEY = 'stash-key';
+
+function openRepo() {
+  const token = localStorage.getItem(KEY);
+  return token ? new StashRepo(CONFIG.DATA_REPO, token) : null;
 }
 
-function signInWithGoogle(client, page) {
-  return client.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: new URL(page, location.href).href },
-  });
+// Try the key before keeping it.
+async function connect(token) {
+  const repo = new StashRepo(CONFIG.DATA_REPO, token.trim());
+  await repo.check();
+  localStorage.setItem(KEY, repo.token);
+  return repo;
 }
 
 // Only http(s) links may reach an href or src. Anything else becomes ''.
@@ -57,8 +59,8 @@ function parseShare({ title = '', text = '', url = '' }) {
   };
 }
 
-// Shares wait here until the database confirms them, so being offline or
-// signed out never loses one. Each has a fixed id, so retrying can't duplicate.
+// Shares wait here until GitHub confirms them, so being offline or signed out
+// never loses one.
 const Outbox = {
   key: 'stash-outbox',
 
@@ -74,31 +76,67 @@ const Outbox = {
     localStorage.setItem(this.key, JSON.stringify(items));
   },
 
-  add(item) {
-    const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...item };
-    this.write([...this.read(), row]);
-    return row;
+  async add(item) {
+    const row = await prepareSave(item);
+    this.write([...this.read().filter((r) => r.id !== row.id), row]);
   },
 
-  // Returns the rows that were saved. Throws on the first failure; what is left stays queued.
-  async flush(client) {
-    const saved = [];
+  // Throws on the first failure; whatever is left stays queued.
+  async flush(repo) {
+    const done = [];
     for (const row of this.read()) {
-      const { error } = await client.from('saves').insert(row);
-      if (error && error.code !== '23505') throw new Error(error.message);
+      const { existed } = await repo.save(row);
       this.write(this.read().filter((r) => r.id !== row.id));
-      saved.push(row);
+      done.push({ ...row, existed });
     }
-    return saved;
+    return done;
   },
 };
 
-// Ask the server to fetch the article text. The link is already saved, so
-// failure here (a paywall, a site that blocks robots) costs only the full text.
-async function enrich(client, rows) {
-  await Promise.allSettled(
-    rows
-      .filter((r) => r.url && !r.highlight)
-      .map((r) => client.functions.invoke('enrich', { body: { id: r.id } }))
-  );
-}
+// The library's copy on this device. A file's sha changes whenever its content
+// does, so only new or edited files are ever downloaded again.
+const Library = {
+  open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('stash', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('cache');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async store(mode, work) {
+    const db = await this.open();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('cache', mode);
+        const req = work(tx.objectStore('cache'));
+        tx.oncomplete = () => resolve(req.result);
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  },
+
+  async cached() {
+    return (await this.store('readonly', (s) => s.get('files'))) || new Map();
+  },
+
+  clear() {
+    return this.store('readwrite', (s) => s.clear());
+  },
+
+  async sync(repo) {
+    const old = await this.cached();
+    const list = await repo.list();
+    const fresh = await repo.readMany(list.map((f) => f.sha).filter((sha) => !old.has(sha)));
+    const files = new Map();
+    for (const { sha } of list) {
+      const row = fresh.get(sha) || old.get(sha);
+      if (row) files.set(sha, row);
+    }
+    await this.store('readwrite', (s) => s.put(files, 'files'));
+    return [...files.values()];
+  },
+};

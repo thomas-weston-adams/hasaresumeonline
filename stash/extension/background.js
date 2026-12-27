@@ -1,7 +1,24 @@
-// Background service worker: context menus, saving, sign-in.
-importScripts('config.js', 'supabase.js');
+// Background service worker: context menus, saving, the GitHub key.
+importScripts('config.js', 'github.js');
 
-const supabase = new SupabaseClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+async function openRepo() {
+  const { key } = await chrome.storage.local.get('key');
+  if (!key) throw new Error('Click the Stash icon to add your GitHub key');
+  return new StashRepo(CONFIG.DATA_REPO, key);
+}
+
+// Returns the message to show. The popup lists the last few saves made here.
+async function store(row, message) {
+  const repo = await openRepo();
+  const save = await prepareSave(row);
+  const { existed } = await repo.save(save);
+  const { recent = [] } = await chrome.storage.local.get('recent');
+  const { id, url, title, highlight, site_name, created_at } = save;
+  await chrome.storage.local.set({
+    recent: [{ id, url, title, highlight, site_name, created_at }, ...recent.filter((r) => r.id !== id)].slice(0, 10),
+  });
+  return existed ? 'Already in your Stash' : message;
+}
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -13,13 +30,13 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'save-highlight') {
-    report(tab, 'Highlight saved', () =>
-      supabase.insert('saves', { ...pageRow(tab), highlight: info.selectionText }));
+    report(tab, () =>
+      store({ ...pageRow(tab), highlight: info.selectionText }, 'Highlight saved'));
   } else if (info.menuItemId === 'save-link') {
-    report(tab, 'Link saved', () =>
-      supabase.insert('saves', pageRow({ url: info.linkUrl, title: info.linkUrl })));
+    report(tab, () =>
+      store(pageRow({ url: info.linkUrl, title: info.linkUrl }), 'Link saved'));
   } else if (info.menuItemId === 'save-page') {
-    report(tab, 'Page saved', () => savePage(tab));
+    report(tab, () => savePage(tab));
   }
 });
 
@@ -65,15 +82,15 @@ async function savePage(tab) {
     // PDFs and Chrome's own store refuse scripts. The link is still worth keeping.
     console.warn('Saving link only:', err.message);
   }
-  await supabase.insert('saves', row);
+  return store(row, 'Page saved');
 }
 
 // Badge always works; the toast is a bonus on pages that allow it.
-async function report(tab, success, work) {
-  let message = success;
+async function report(tab, work) {
+  let message;
   let isError = false;
   try {
-    await work();
+    message = await work();
   } catch (err) {
     message = `Not saved: ${err.message}`;
     isError = true;
@@ -82,36 +99,32 @@ async function report(tab, success, work) {
   chrome.action.setBadgeText({ text: isError ? '!' : '✓' });
   setTimeout(() => chrome.action.setBadgeText({ text: '' }), 4000);
   ask(tab, { action: 'showToast', message, isError }).catch(() => {});
-  return isError ? { success: false, error: message } : { success: true };
+  return isError ? { success: false, error: message } : { success: true, message };
 }
 
 const actions = {
   async savePage() {
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    return report(tab, 'Page saved', () => savePage(tab));
+    return report(tab, () => savePage(tab));
   },
-  async getSession() {
-    return { signedIn: Boolean(await supabase.session()) };
+  async getState() {
+    const { key, recent = [] } = await chrome.storage.local.get(['key', 'recent']);
+    return { signedIn: Boolean(key), recent };
   },
-  async signIn() {
-    await supabase.signInWithGoogle();
+  async signIn({ key }) {
+    await new StashRepo(CONFIG.DATA_REPO, key.trim()).check();
+    await chrome.storage.local.set({ key: key.trim() });
     return { success: true };
   },
   async signOut() {
-    await supabase.signOut();
+    await chrome.storage.local.remove(['key', 'recent']);
     return { success: true };
-  },
-  async getRecentSaves() {
-    const saves = await supabase.select(
-      'saves?select=id,url,title,highlight,site_name,created_at&order=created_at.desc&limit=10'
-    );
-    return { success: true, saves };
   },
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   const action = actions[request.action];
   if (!action) return false;
-  action().then(sendResponse, (err) => sendResponse({ success: false, error: err.message }));
+  action(request).then(sendResponse, (err) => sendResponse({ success: false, error: err.message }));
   return true; // the answer comes later
 });
