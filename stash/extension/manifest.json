@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Stash",
+  "version": "1.0.0",
+  "description": "Save pages and highlights to your own Stash",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqp6WgpGqTj6V0YR7Ess100JocFfWrJHTwytrarcRbYfmSHe1Sc3qzOEfLNsdP7TS6E1STD8d+H6s79wDAGk/k3ocvNdqp7A8ScQbfpJ+lyoJTcTaKeQz7KhoIiHLUKvejZmffvziB973biBm0ujpmt4imfEfh4nNbG6VsybyVW2yCdUIvJh9V8kvXbTUamK4vl3aqOK1ps4jhWVUqF8M2oWpBXLGqNz0l75ClK0FT503waSjZKMG3OV4yZlE5gxAdSraqcn5VeL+g6nQ5mJyAIRIcLVorrbiL6KUx+w5VQALr+sFCRdxkojPINC5xMOlqEV4NRuHsmvfy4gbnkQvkQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "contextMenus", "identity", "scripting", "storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": { "service_worker": "background.js" },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
