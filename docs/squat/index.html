@@ -53,7 +53,9 @@ h1{font-size:clamp(18px,5.2vw,28px);white-space:nowrap}.head{align-items:center;
 #moves .pick{display:flex;gap:12px;align-items:center}#moves .pick i,#weeks i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 14px/1 Rubik,sans-serif}
 #moves .dn i,#weeks .dn i{background:var(--mat);border-color:var(--mat);color:#fff}
 #moves li,#weeks li{border-bottom:1px solid var(--line)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#quick,#adj{margin:14px 0;padding:14px;border-radius:12px;background:var(--sky)}#adj p,#quick h3{margin:0 0 10px}#quick h3{font-size:19px}
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) 52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-bottom:8px}.stp label{margin:0}.stp button{min-height:48px;padding:0;font-size:24px;border-color:var(--ink)}.stp input{height:48px!important;text-align:center;font-weight:700}#qmsg{color:var(--ink);margin:0}
+#pos{margin:10px 0}#posl{font-weight:500;margin:0 0 6px}#posb button{flex:1 1 auto;padding:8px 10px;font-size:15px}#posb [aria-pressed=true]{background:var(--mat);border-color:var(--mat);color:#fff}
+#quick,#adj,#best{margin:14px 0;padding:14px;border-radius:12px;background:var(--sky)}#adj p,#quick h3{margin:0 0 10px}#quick h3{font-size:19px}
 #feel{margin:12px 0}#feel button{flex:1;min-height:60px;padding:8px 6px}#feel [aria-pressed=true]{background:var(--mat);border-color:var(--mat);color:#fff}#fmsg{font-weight:500}
 #v-today{display:flex;flex-direction:column;min-height:calc(100vh - 100px);min-height:calc(100svh - 100px - env(safe-area-inset-top))}#v-today>.in{width:100%;margin-block:0}#ctl{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ink);margin-top:auto;padding:8px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #tline,#btns{max-width:640px;margin:auto;display:flex;align-items:center;gap:10px}#tline{min-height:48px;margin-bottom:6px}#phase{flex:1;font-weight:500}#clock{font:800 38px/1 Rubik,sans-serif;min-width:0;font-variant-numeric:tabular-nums}
@@ -78,8 +80,10 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{
 <section id="c-intro"><p id="dnote"></p><p class="sm" id="dtime"></p><ul id="moves"></ul></section>
 <section id="c-move" hidden><h3 id="mname"></h3><p id="mdose"></p>
 <div id="adj" hidden><p id="rungt"></p><div class="row"><button id="easier">Easier setup</button><button id="harder">Harder setup</button></div></div>
+<div id="pos" hidden><p id="posl">Pick a position</p><div class="row" id="posb" role="group" aria-labelledby="posl"></div></div>
 <ol id="how"></ol>
-<div id="quick" hidden><h3>Log your numbers</h3><div class="three"><div><label for="q-l">Left, in</label><input type="number" inputmode="decimal" min="0" max="12" step=".25" id="q-l"></div><div><label for="q-r">Right, in</label><input type="number" inputmode="decimal" min="0" max="12" step=".25" id="q-r"></div><div><label for="q-s">Hold, sec</label><input type="number" inputmode="numeric" min="0" max="600" step="1" id="q-s"></div></div></div>
+<div id="quick" hidden><h3>Your gap today, in inches</h3><div class="stp"><label for="q-l">Left foot</label><button data-s="l" data-n="-1" aria-label="Left foot, less">−</button><input type="number" inputmode="decimal" min="0" max="12" step=".25" id="q-l"><button data-s="l" data-n="1" aria-label="Left foot, more">+</button></div><div class="stp"><label for="q-r">Right foot</label><button data-s="r" data-n="-1" aria-label="Right foot, less">−</button><input type="number" inputmode="decimal" min="0" max="12" step=".25" id="q-r"><button data-s="r" data-n="1" aria-label="Right foot, more">+</button></div><p id="qmsg" class="sm"></p></div>
+<div id="best" hidden></div>
 <p id="feelit"></p><p id="mvid"></p><p class="sm">Tingling, numbness or sharp joint pain? <a href="#stop">Stop and read this</a>.</p></section>
 <section id="c-fin" hidden><h3>How were the squat holds?</h3><p>Pick one to finish the day.</p><div class="row" id="feel"><button data-f="easy">Easy</button><button data-f="right">About right</button><button data-f="hard">Too hard</button></div><p id="fmsg" role="status"></p><p id="left" class="sm"></p></section>
 </div></div>
@@ -87,9 +91,10 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{
 </div>
 <div id="v-days" class="view" hidden><section class="in pad"><h2>All 30 days</h2><p>Tap any day to open it. Looking around never changes your record.</p><div id="weeks"></div></section></div>
 <div id="v-progress" class="view" hidden>
-<section class="in pad" id="checkins"><h2>Your five check-ins</h2>
-<p>Knee to wall: with your heel down, touch your knee to a wall, then measure from big toe to wall at the farthest spot you can still do it. For the hold, write your best time on whichever ladder step you're using that day.</p>
-<table id="log"><thead><tr><th>Day</th><th>Left, inches</th><th>Right, inches</th><th>Hold, seconds</th></tr></thead><tbody></tbody></table><p id="delta" style="margin-top:14px;font-weight:700"></p></section>
+<section class="in pad" id="checkins"><h2>Your check-in numbers</h2>
+<p>Five times in 30 days (days 1, 8, 15, 22 and 30) you take three numbers. The check-in screens walk you through each one and fill in this table. You can fix a number here too.</p>
+<div class="two" style="align-items:start;gap:12px 40px;margin-bottom:12px"><p><b>Ankle gap, left and right.</b> The farthest your big toe can be from a wall while your knee still touches it and your heel stays down. Bigger is better.</p><p><b>Best hold.</b> How many seconds you can stay at the bottom of the squat, up to 60. Longer is better, and it only compares fairly on the same setup step.</p></div>
+<table id="log"><thead><tr><th>Day</th><th>Left gap (in)</th><th>Right gap (in)</th><th>Hold (sec)</th></tr></thead><tbody></tbody></table><p id="delta" style="margin-top:14px;font-weight:700"></p></section>
 <section class="band mat" id="support"><div class="in"><h2>The day sets your minutes. Your body sets your support.</h2>
 <p>Every squat hold uses the step you're on here. Rate your holds "Easy" two sessions running and you move up one. Rate them "Too hard" and you drop back one. You can also just tap a step.</p>
 <ul id="lad"></ul></div></section>
@@ -158,6 +163,21 @@ const stand=(h=[.03,.45])=>({hip:[-.005,.52],lean:2,a1:[0,.04],f1:0,hand:h,look:
 const between=(A,B,t)=>{const o={...A};for(const k in B)o[k]=k in A?mix(A[k],B[k],t):B[k];return o};
 const wallFig=(A,B,extra='')=>t=>{const o=250;return rect(o,.13,0,2.2,1.3,'var(--wall)')+floor+extra+body(between(A,B,t),o)};
 const ankOn=(p,h)=>add([.08,h],rot([-.08,.039],p));
+/* front view: x = sway, up = extra seat height, w = stance width, seat = draw the stool */
+function front(x,up,w,seat){const P=(a,b)=>`${220+a*S} ${G-b*S}`,L=(p,wd,c)=>`<path d="M${p.map(q=>P(...q)).join('L')}" fill="none" stroke="${c}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`,y=v=>v+up;
+ let o=floor+(seat?rect(220,-.09,0,.18,y(.09),'var(--wood)'):'')+L([[x-.03,y(.17)],[x+.03,y(.17)]],44,'#10233a')+L([[x*1.2-.035,y(.24)],[x*1.2-.05,y(.4)],[x*1.2+.05,y(.4)],[x*1.2+.035,y(.24)]],30,'#fff')+L([[x*1.2,y(.44)],[x*1.2,y(.5)]],14,'#a8683f');
+ for(const q of[-1,1]){const k=[q*.215*w+x*.5,.3],a=[q*.17*w,.035],h=[x+q*.05,y(.17)];o+=L([h,k],26,'#b97a50')+L([h,mix(h,k,.6)],29,'#10233a')+L([k,a],18,'#b97a50')+L([a,[a[0]+q*.045,.018]],12,'#b97a50');
+  const sh=[x*1.2+q*.085,y(.41)],e=up?[q*.19+x,y(.27)]:[x*.8+q*.14*w,.31],hn=up?[k[0]*.8,.33]:[x,.36];o+=L([sh,e,hn],12,'#b97a50')+L([sh,mix(sh,e,.6)],16,'#fff')}
+ const[hx,hy]=P(x*1.2,y(.56)).split(' ');return o+`<ellipse cx="${hx}" cy="${hy}" rx="15" ry="19" fill="#b97a50"/><path d="M${hx-15} ${+hy-2}a15 18 0 0 1 30 0q-15-10-30 0z" fill="#2a1a14"/>`}
+/* close-up of the knee-to-wall measurement, 12px to the inch */
+function gauge(u){const n=NS.matches?2:Math.min(3,Math.floor(u*4)),g=n+1,I=12,W=400,bad=n==3,v=NS.matches?1:Math.min(1,(u*4-n)*2.2),e=v*v*(3-2*v);
+ const toe=W-g*I,heel=toe-10.5*I,lift=bad?e*24:0,ax=heel+2.4*I,ay=G-36-lift*.8,kx=mix(ax+16,W-17,e),ky=ay-Math.sqrt(Math.max(1,(15.5*I)**2-(kx-ax)**2)),hx=kx-165,hy=ky-52,c=bad?'var(--mat)':'#10233a';
+ const ln=(d,w,k)=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ let o=`<rect x="${W}" y="-60" width="500" height="330" fill="var(--wall)"/>`+floor+ln(`M${heel+11} ${G-11-lift}L${ax+18} ${G-25-lift*.7}L${toe-27} ${G-11}`,22,'#b97a50')+ln(`M${toe-32} ${G-8}H${toe-8}`,15,'#b97a50')+ln(`M${ax} ${ay}L${kx} ${ky}`,34,'#b97a50')+ln(`M${hx+12} -90L${hx} ${hy}`,72,'#fff')+ln(`M${kx} ${ky}L${hx} ${hy}`,46,'#b97a50')+ln(`M${mix(kx,hx,.35)} ${mix(ky,hy,.35)}L${hx} ${hy}`,54,'#10233a');
+ for(let i=0;i<=6;i++)o+=`<path d="M${W-i*I} ${G}v${i%2?7:11}" stroke="#fff" stroke-width="2"/>`;
+ o+=`<path d="M${toe} ${G+3}H${W}" stroke="#fff" stroke-width="6"/><text x="${toe-8}" y="${G+23}" text-anchor="end" font-family="Rubik,sans-serif" font-weight="700" font-size="20" fill="#fff">Gap: ${g} in</text>`;
+  const lines=NS.matches?['Farthest spot','with heel down.','Your number: 3']:bad?['Heel came up.','Too far!','Your number: 3']:['Knee touches,','heel down.',n==2?'Now try farther.':'Slide back.'];
+ return o+(e>.8?lines.map((x,i)=>`<text x="14" y="${138+i*29}" font-family="Rubik,sans-serif" font-weight="${i==2?800:500}" font-size="23" fill="var(--ink)">${x}</text>`).join(''):'')}
 const FIG={
  wall:wallFig({hip:[-.2,.455],lean:6,a1:[0,.04],a2:[-.4,.095],f2:-32,hand:[.12,.68]},{hip:[-.1,.42],lean:8,a1:[0,.04],a2:[-.4,.11],f2:-42,hand:[.12,.66]}),
  soleus:wallFig({hip:[-.13,.475],lean:8,a1:[-.3,.04],a2:[0,.04],hand:[.12,.7]},{hip:[-.18,.4],lean:14,a1:[-.3,.04],a2:[0,.04],hand:[.12,.66]}),
@@ -166,18 +186,35 @@ const FIG={
  step:t=>{const o=205,p=-28+44*t,a=ankOn(p,.13);return post(o)+floor+rect(o,.045,0,.2,.128,'var(--wood)')+body({hip:[a[0]-.005,a[1]+.482],lean:3,a1:a,f1:p,hand:[.28,.72]},o)},
  rock:t=>{const o=205,g=-46*t;return floor+body({hip:[TH*Math.sin(g*R),.035+TH*Math.cos(g*R)],lean:mix(74,88,t),a1:[-.244,.04],f1:-186,hand:[.31,.025],look:35,eb:1},o)},
  box:t=>{const o=230;return rect(o,-.36,.2,.24,.035,'var(--wood)')+rect(o,-.35,0,.025,.5,'var(--wood)')+rect(o,-.15,0,.025,.2,'var(--wood)')+floor+body(between(stand([.12,.6]),{hip:[-.21,.29],lean:32,a1:[0,.04],hand:[.24,.5],look:8},t),o)},
- pry:t=>{const x=(t-.5)*.09,P=(a,b)=>`${220+a*S} ${G-b*S}`,L=(p,w,c)=>`<path d="M${p.map(q=>P(...q)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  let r=floor+rect(220,-.09,0,.18,.09,'var(--wood)')+L([[x-.03,.17],[x+.03,.17]],44,'#10233a')+L([[x*1.2-.035,.24],[x*1.2-.05,.4],[x*1.2+.05,.4],[x*1.2+.035,.24]],30,'#fff')+L([[x*1.2,.44],[x*1.2,.5]],14,'#a8683f');
-  for(const s of[-1,1]){const k=[s*.215+x*.5,.3],a=[s*.17,.035];r+=L([[x+s*.05,.17],k],26,'#b97a50')+L([[x+s*.05,.17],[x*.9+s*.125,.235]],29,'#10233a')+L([k,a],18,'#b97a50')+L([a,[s*.215,.018]],12,'#b97a50')+L([[x*1.2+s*.085,.41],[x*.8+s*.14,.31],[x,.36]],12,'#b97a50')+L([[x*1.2+s*.085,.41],[x+s*.115,.35]],16,'#fff')}
-  const[hx,hy]=P(x*1.2,.56).split(' ');return r+`<ellipse cx="${hx}" cy="${hy}" rx="15" ry="19" fill="#b97a50"/><path d="M${hx-15} ${+hy-2}a15 18 0 0 1 30 0q-15-10-30 0z" fill="#2a1a14"/>`},
+ pry:t=>front((t-.5)*.09,0,1,1),
  squat:t=>{const c=RUNG[rung()-1][1],o=220,q=squat({ank:rung()>4?26:21,...c}).pose,s=stand(c.door?[.27,.62]:c.weight?[.3,.62]:[.24,.62]);s.a1=q.a1;s.f1=q.f1;s.hip=add(q.a1,[-.005,.482]);s.look=0;
   return(c.door?post(o):'')+floor+block(o,c.lift)+body(between(s,q,t),o)}
 };
-FIG.test=t=>FIG.wall(t)+`<path d="M281 278h9M281 274v8M290 274v8" stroke="#fff" stroke-width="2"/><text x="296" y="288" font-family="Rubik,sans-serif" font-size="14" fill="#fff">measure toe to wall</text>`;
+const KA={hip:[-.2,.285],lean:4,a1:[0,.04],a2:[-.445,.035],f2:-186,hand:[-.02,.3]},KB={hip:[-.12,.29],lean:6,a1:[0,.04],a2:[-.445,.035],f2:-186,hand:[.08,.32]};
+const lie=(A,B,wall)=>t=>{const o=275;return(wall?rect(o,.13,0,2,1.3,'var(--wall)'):'')+floor+body(between({lean:-90,look:-42,eb:1,...A},B,t),o)};
+const kneel=wallFig(KA,KB),counter='<rect x="300" y="125" width="12" height="143" fill="var(--wood)"/><rect x="286" y="117" width="200" height="11" fill="var(--wood)"/>';
+const chair=(o,h)=>rect(o,-.36,h-.035,.24,.035,'var(--wood)')+rect(o,-.35,0,.025,h+.28,'var(--wood)')+rect(o,-.15,0,.025,h,'var(--wood)');
+FIG.hold=FIG.squat;FIG.test=gauge;
+/* other positions: [button label, drawing, steps, note]. The first entry's label names the default. */
+const ALT={
+ test:['Standing',['Half-kneeling',kneel,["Kneel facing the wall, back knee on a cushion, front foot flat.","Drive the front knee to the wall, heel down, just like the standing version.","Slide the foot back until the heel wants to lift. Measure big toe to wall.","Do both sides and write both numbers below."],"Easier on balance. Use the same position at every check-in so your numbers compare."]],
+ wall:['Standing',['Half-kneeling',kneel,["Kneel with your back knee on a cushion and your front foot flat, toes near a wall.","Drive the front knee toward the wall, heel down.","Pause one second, then ease back."],"Steadier than standing, and easier to feel the heel."]],
+ soleus:['At a wall',['Foot on a step',t=>{const o=205;return post(o)+floor+rect(o,-.05,0,.25,.13,'var(--wood)')+body(between({hip:[-.17,.49],lean:6,a1:[0,.17],a2:[-.3,.04],hand:[.28,.72]},{hip:[-.09,.455],lean:12,a1:[0,.17],a2:[-.3,.04],hand:[.28,.68]},t),o)},["Put one whole foot on a stair and hold the rail.","Keep that heel down and lean your knee forward past your toes.","Hold where the low calf pulls."],"A good choice if getting low at the wall bothers you."]],
+ calf:['At a wall',['Heels off a stair',t=>FIG.step(.64+.36*t),["Stand with the balls of your feet on a stair and hold the rail.","Keep your knees straight and let both heels sink.","Hold at the bottom and breathe. Both sides count as one."],"Stronger stretch. Skip it if your Achilles is sore."]],
+ tib:['At a wall',['Sitting',t=>{const o=240;return chair(o,.235)+floor+body({hip:[-.21,.29],lean:3,a1:[.03,.04],f1:30*t,hand:[-.04,.33],look:6},o)},["Sit tall with your feet flat.","Keep your heels down and pull your toes up high.","Lower slowly."],"Easier. Good for a desk or a couch."]],
+ step:['On a stair',['On the floor',t=>{const o=205,a=ankOn(-30*(1-t),0);return post(o)+floor+body({hip:[a[0]-.005,a[1]+.482],lean:3,a1:a,f1:-30*(1-t),hand:[.28,.72]},o)},["Stand flat and hold a wall or counter.","Rise onto your toes.","Take three seconds to lower."],"Less stretch, steadier. Start here if the stair feels sketchy."]],
+ rock:['Hands and knees',['On your back',lie({hip:[0,.07],a1:[.2,.25],hand:[-.03,.26]},{hip:[0,.075],a1:[.07,.25],hand:[-.1,.25]}),["Lie on your back and hold your shins or the backs of your thighs.","Pull your knees toward your chest.","Ease off and repeat."],"Same hip shape, nothing on your knees or wrists."]],
+ pry:['Low seat',['Higher seat',t=>front((t-.5)*.07,.13,1,1),["Sit on the front edge of a chair, feet wide, toes turned out.","Rest your hands on your knees.","Shift slowly side to side, easing your knees outward."],"Use this one if the low seat pinches your hips or knees."]],
+ box:['Chair',['Higher seat',t=>{const o=230;return chair(o,.31)+floor+body(between(stand([.12,.6]),{hip:[-.2,.365],lean:28,a1:[0,.04],hand:[.22,.58],look:8},t),o)},["Add firm cushions, or use a taller seat.","Take three full seconds to sit.","Touch lightly, then stand up."],"Take a cushion away when this gets boring."],['Hands on a counter',t=>{const o=230;return counter+chair(o,.235)+floor+body(between(stand([.24,.56]),{hip:[-.21,.29],lean:26,a1:[0,.04],hand:[.24,.55],look:8},t),o)},["Face a counter with a chair behind you.","Rest your fingertips on the counter and take three seconds to sit.","Use your hands to steady yourself, not to haul yourself up."],"Lighten your fingers week by week."]],
+ squat:['Side view',['Front view',t=>front(0,0,1.25-.3*t,0),["Feet at least shoulder-width, toes turned out a little.","Knees point the same way as your toes. Don't let them cave in.","Start wide. Over the weeks, bring your feet in an inch at a time."],"Same hold, seen from the front. Going wide isn't cheating. It's where you start."],['On your back',lie({hip:[-.25,.07],a1:[.09,.28],f1:90,hand:[-.2,.27]},{hip:[-.17,.07],a1:[.09,.28],f1:90,hand:[-.22,.25]},1),["Lie on your back with your feet flat on a wall.","Scoot your hips toward the wall until your knees fold toward your chest.","Stay and breathe. Let your low back rest on the floor."],"The same shape with no balance and little weight on your legs. Use it on sore days, then come back to the real one."]]
+};
+const alt=id=>{const n=+val('a_'+id)||0;return ALT[id]&&n>0&&n<ALT[id].length?n:0};
+const draw=(id,t)=>{const n=alt(id);return n?ALT[id][n][1](t):FIG[id](t)};
 /* ---------- content ---------- */
 const V=(id,t)=>({u:'https://www.youtube.com/watch?v='+id,t});
 const M={
- test:{n:"Check-in: knee to wall",how:["Face a wall, one foot forward, heel glued down.","Touch your knee to the wall over your second toe. Slide back and repeat until the heel wants to lift.","Measure big toe to wall at your last clean rep. Do both sides.","Then time one squat hold on your current ladder step. Stop at 60 seconds. Log all three numbers in the box below."],feel:"Don't cheat the heel. A flattering number just hides your progress later.",v:V('kbzYML05Vac','Knee to Wall Dorsiflexion Lunge Test for the Ankle')},
+test:{n:"Measure your ankle bend",how:["Tape a ruler to the floor, starting at the wall. Put one foot beside it, big toe pointing at the wall.","Heel down, bend your knee until it touches the wall. Easy? Slide your foot back half an inch and try again.","Stop when your heel lifts or your knee can't reach. Go back to the last spot that worked.","Measure the gap from your big toe to the wall. That's your number. Do the other foot."],feel:"A bigger gap means more ankle bend. A common coaching target is 4 to 5 inches, but the only number you have to beat is your own from day 1.",v:V('kbzYML05Vac','Knee to Wall Dorsiflexion Lunge Test for the Ankle')},
+ hold:{n:"Time your best squat hold",how:["Use the setup shown below, the same one as your daily holds.","Tap Start. You get five seconds to sink into position.","Come up when your form goes, then tap Stop. It saves your time for you.","It stops by itself at 60 seconds. That's the top score."],feel:"One honest try. This isn't the day to be a hero."},
  wall:{n:"Knee-to-wall rocks",how:["Face a wall, one foot forward, toes a few inches away.","Drive the knee toward the wall over your second toe, heel down.","Pause one second, then ease back."],feel:"Feel it low in the calf or around the ankle, never as a pinch in front.",v:V('YCKhLjR6ZPw','Knee to Wall: Physio Exercise for Ankle Dorsiflexion')},
  soleus:{n:"Bent-knee calf stretch",how:["Hands on the wall, working leg behind you.","Keep the back heel down and bend that back knee.","Sink straight down until the low calf pulls."],feel:"Bending the knee shifts the work to the soleus, the deep calf muscle that a deep squat asks most of.",v:V('0WUfFXqbrmc','Bent Knee Soleus Stretch')},
  calf:{n:"Straight-knee calf stretch",how:["Same setup, back leg straight.","Point the back toes at the wall and press the heel down.","Move your hips toward the wall and breathe."],feel:"This one pulls higher up, in the thick part of the calf.",v:V('MvkFUkOjTQ8','Stretch Tutorial: Standing Wall Soleus And Calf Stretch')},
@@ -193,12 +230,12 @@ const TESTS=[1,8,15,22,30],type=d=>TESTS.includes(d)?'T':d==29?'E':'EAHEAHE'[(d-
 const NAME={T:'Check-in',A:'Ankles',H:'Hips',E:'Easy day'};
 function plan(d){const w=Math.min(3,Math.floor((d-1)/7)),y=type(d),r=(id,sets,reps,side)=>({id,sets,reps,side}),h=(id,sets,secs,side)=>({id,sets,secs,side});
  const hold=h('squat',[4,5,5,6][w],[30,40,60,60][w]);
- return y=='T'?[r('test',1,1,1),r('rock',2,8),h('squat',2,30)]
+ return y=='T'?[r('test',1,1,1),r('rock',2,8),{id:'hold',sets:1,watch:1},h('squat',2,30)]
  :y=='A'?[r('wall',2,10,1),r('step',w?3:2,8),r('tib',2,[12,15,15,20][w]),h('soleus',2,w<2?45:60,1),hold]
  :y=='H'?[r('wall',1,10,1),r('rock',2,10),h('pry',2,[30,40,45,60][w]),r('box',w<2?2:3,[8,10,10,12][w]),hold]
  :[r('wall',1,10,1),h('calf',1,w<2?45:60,1),h('soleus',1,w<2?45:60,1),h('squat',3,30)]}
-const dose=m=>m.id=='test'?'Both ankles, then one timed hold':`${m.sets} × ${m.secs?m.secs+' seconds':m.reps}${m.side?' each side':''}`;
-const mins=p=>Math.round(p.reduce((t,m)=>t+(m.id=='test'?240:m.sets*(m.side?2:1)*((m.secs||m.reps*(['step','box'].includes(m.id)?6:3.5))+20)),0)/60);
+const dose=m=>m.id=='test'?'Both feet, about 3 minutes':m.watch?'One try, up to 60 seconds':`${m.sets} × ${m.secs?m.secs+' seconds':m.reps}${m.side?' each side':''}`;
+const mins=p=>Math.round(p.reduce((t,m)=>t+(m.id=='test'?180:m.watch?90:m.sets*(m.side?2:1)*((m.secs||m.reps*(['step','box'].includes(m.id)?6:3.5))+20)),0)/60);
 /* ---------- saved state: each key keeps {v,at}; newest wins ---------- */
 let st={},ref=null,ready=false,busy=false,again=false;const KEY='flat-heels-1';
 try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -225,14 +262,17 @@ function render(){stop();const p=plan(day),N=last();step=Math.max(0,Math.min(N,s
  $('v-today').dataset.m=mode;for(const c of['intro','move','fin'])$('c-'+c).hidden=c!=mode;
  if(mode=='intro'){$('dnote').textContent=NOTE[day-1];$('dtime').textContent=`About ${mins(p)} minutes, with rests.`;
   $('moves').innerHTML=p.map((m,i)=>`<li><button class="pick ${has(i)?'dn':''}" data-i="${i}"><i>${has(i)?'✓':i+1}</i><span><b>${M[m.id].n}</b><span>${dose(m)}</span></span></button></li>`).join('')}
- if(mode=='move'){const m=p[mv],x=M[m.id],sq=m.id=='squat',R=rung();$('mname').textContent=x.n;$('mdose').textContent=dose(m);
-  $('how').innerHTML=x.how.map(h=>`<li>${h}</li>`).join('');$('feelit').textContent=x.feel;$('mvid').innerHTML=x.v?`<a href="${x.v.u}">Watch a video of this move</a>`:'';
-  $('adj').hidden=!sq;$('rungt').textContent=`Your setup: ${RUNG[R-1][0].toLowerCase()} (step ${R} of 7)`;$('easier').disabled=R<2;$('harder').disabled=R>6;
-  $('quick').hidden=m.id!='test';if(m.id=='test')for(const k of'lrs')$('q-'+k).value=val(k+day)??''}
+ if(mode=='move'){const m=p[mv],x=M[m.id],sq=m.id=='squat'||m.id=='hold',R=rung(),n=alt(m.id),A=ALT[m.id],w=n?A[n]:0;$('mname').textContent=x.n;$('mdose').textContent=dose(m);
+  $('how').innerHTML=(w?w[2]:x.how).map(h=>`<li>${h}</li>`).join('');$('feelit').textContent=w?w[3]:x.feel;$('pos').hidden=!A;$('posl').textContent=m.id=='squat'?'Pick a view or position':'Pick a position';$('posb').innerHTML=(A||[]).map((q,i)=>`<button data-p="${i}" aria-pressed="${i==n}">${i?q[0]:q}</button>`).join('');$('mvid').innerHTML=x.v?`<a href="${x.v.u}">Watch a video of this move</a>`:'';
+  $('adj').hidden=!sq||n==2;$('best').hidden=m.id!='hold';if(m.id=='hold')best();$('rungt').textContent=`Your setup: ${RUNG[R-1][0].toLowerCase()} (step ${R} of 7)`;$('easier').disabled=R<2;$('harder').disabled=R>6;
+  $('quick').hidden=m.id!='test';if(m.id=='test'){for(const k of'lr')$('q-'+k).value=val(k+day)??'';qmsg()}}
  if(mode=='fin'){const o=p.filter((m,i)=>!has(i)).length;$('left').textContent=o?`${o} of ${p.length} moves not marked done. You can finish the day anyway.`:'Every move done.';
   if(!$('fmsg').textContent&&val('f'+day))$('fmsg').textContent='This day is done. Tap your rating again to undo it.';
   document.querySelectorAll('#feel button').forEach(b=>b.setAttribute('aria-pressed',val('f'+day)==b.dataset.f))}
  $('figA').setAttribute('aria-label','Animated figure: '+M[figId()].n);clock();frame(performance.now(),1)}
+const num=k=>typeof val(k)==='number'?val(k):null;
+function qmsg(){const o=[];for(const[k,n]of[['l','Left'],['r','Right']]){const v=num(k+day),a=num(k+1);if(v!=null&&a!=null&&day>1){const c=+(v-a).toFixed(2);o.push(`${n}: ${c>0?'up '+c+' in':c<0?'down '+-c+' in':'same'} since day 1`)}}$('qmsg').textContent=o.length?o.join('. ')+'.':day==1?'Saves as you type. This is the number to beat.':'Saves as you type.'}
+function best(){const v=num('s'+day),h=num('h'+day);$('best').innerHTML=v==null?'<b>No time saved yet.</b>':`<b>Saved: ${v} seconds</b>${h?', on setup step '+h:''}`}
 const figId=()=>step>0&&step<last()?plan(day)[mv].id:'squat';
 const move=(d,s)=>{day=d;step=s;$('fmsg').textContent='';render();scrollTo(0,0)};
 function nav(k){if(k>0){if(step<last())move(day,step+1);else if(day<30)move(day+1,0)}else if(step>0)move(day,step-1);else if(day>1){day--;move(day,last())}}
@@ -240,7 +280,8 @@ const resume=d=>{day=d;const t=ticks(),i=plan(d).findIndex(m=>!t.includes(m.id))
 function drawLad(){$('lad').innerHTML=RUNG.map((r,i)=>`<li><button data-r="${i+1}" aria-pressed="${rung()==i+1}"><b>${i+1}</b><span>${r[0]}</span></button></li>`).join('')}
 function drawLog(){const f=document.activeElement?.id;$('log').tBodies[0].innerHTML=TESTS.map(d=>`<tr><td><b>${d}</b></td>${['l','r','s'].map(k=>`<td><input type="number" inputmode="decimal" min="0" max="${k=='s'?600:12}" step="${k=='s'?1:.25}" id="${k}${d}" data-k="${k}${d}" aria-label="Day ${d} ${{l:'left inches',r:'right inches',s:'hold seconds'}[k]}"></td>`).join('')}</tr>`).join('');
  for(const d of TESTS)for(const k of'lrs')$(k+d).value=val(k+d)??'';if(f&&/^[lrs]\d+$/.test(f))$(f)?.focus();delta()}
-function delta(){const o=[];for(const[k,n,u]of[['l','Left ankle','in'],['r','Right ankle','in'],['s','Hold','sec']]){const h=TESTS.map(d=>val(k+d)).filter(v=>typeof v==='number');if(h.length>1){const c=+(h.at(-1)-h[0]).toFixed(2);o.push(`${n}: ${c>0?'+':''}${c} ${u}`)}}$('delta').textContent=o.length?'Since your first check-in. '+o.join(', ')+'.':'Log two check-ins and your change shows up here.'}
+function delta(){const o=[];for(const[k,n]of[['l','Left gap'],['r','Right gap'],['s','Best hold']]){const h=TESTS.filter(d=>num(k+d)!=null);if(h.length<2)continue;const a=h[0],b=h.at(-1),c=+(num(k+b)-num(k+a)).toFixed(2),ha=num('h'+a),hb=num('h'+b);
+ o.push(k=='s'&&ha&&hb&&ha!=hb?`Best hold: you moved from setup step ${ha} to ${hb}, so the seconds don't compare directly.`:`${n}: ${c>0?'up':c<0?'down':'no change'}${c?' '+Math.abs(c)+(k=='s'?' seconds':' inches'):''}.`)}$('delta').textContent=o.length?'Since your first check-in. '+o.join(' '):'After your second check-in, your change shows up here.'}
 function all(){drawDays();render();drawLad();drawLog()}
 /* ---------- timer ---------- */
 let ac=null;const beep=(f,n=.18)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+n);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+n)}catch(e){}};
@@ -250,25 +291,31 @@ const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
 let wl=null,want=false;async function awake(on){want=on;try{if(on&&!wl){const l=await navigator.wakeLock?.request('screen');if(!l)return;if(!want){l.release();return}wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})}else if(!on&&wl){const l=wl;wl=null;await l.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timer)awake(true)});
 function stop(){awake(false);clearInterval(timer);timer=null;T=null}
-function clock(){const mode=step==0?'intro':step==last()?'fin':'move',m=plan(day)[mv],timed=mode=='move'&&!!m.secs,on=mode=='move'&&has(mv),run=$('run');
+function clock(){const mode=step==0?'intro':step==last()?'fin':'move',m=plan(day)[mv],timed=mode=='move'&&!!(m.secs||m.watch),on=mode=='move'&&has(mv),run=$('run');
  $('tline').hidden=!timed;$('rst').hidden=!T;run.hidden=mode=='fin';$('btns').style.gridTemplateColumns=mode=='fin'?'1fr 2fr':'';
  $('bk').disabled=day==1&&step==0;$('nxt').disabled=day==30&&mode=='fin';$('nxt').textContent=mode=='fin'&&day<30?'Go to day '+(day+1):'Next';
+ if(timed&&m.watch){const v=num('s'+day),e=T?T.on?T.el:Math.ceil((5000-T.el0)/1000):v||0;$('clock').textContent='0:'+String(Math.min(60,e)).padStart(2,'0').replace('60','60');if(e>=60)$('clock').textContent='1:00';$('phase').textContent=T?T.on?'Holding. Tap Stop when you come up.':'Get into position':v!=null?'Saved. Nice work.':'Stopwatch';run.textContent=T?'Stop':v!=null?'Try again':'Start';return}
  if(timed){const s=T?Math.ceil(T.left/1000):m.secs;$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('phase').textContent=T?T.q[T.i][0]:on?'Done. Nice work.':`${m.sets*(m.side?2:1)} holds, rests included`}
  run.textContent=mode=='intro'?'Start day '+day:timed?(timer?'Pause':T?'Resume':on?'Start again':'Start timer'):on?'Done ✓ (undo)':'Mark done'}
 function tick(){const now=Date.now();T.left-=now-T.last;T.last=now;while(T&&T.left<=0){T.i++;if(T.i>=T.q.length){stop();beep(880,.6);mark(mv,true);render();buzz([200,100,200]);return}T.left+=T.q[T.i][1]*1000;beep(T.q[T.i][2]?880:440,.35);buzz(T.q[T.i][2]?250:[100,80,100])}clock()}
-$('run').onclick=()=>{if(step==0){nav(1);return}if(!plan(day)[mv].secs){const on=has(mv);mark(mv,!on);on?render():nav(1);return}if(timer){clearInterval(timer);timer=null;awake(false)}else{awake(true);try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(!T){const q=phases();T={q,i:0,left:q[0][1]*1000}}T.last=Date.now();timer=setInterval(tick,200)}clock()};
+$('run').onclick=()=>{if(step==0){nav(1);return}if(!plan(day)[mv].secs&&!plan(day)[mv].watch){const on=has(mv);mark(mv,!on);on?render():nav(1);return}if(plan(day)[mv].watch){watch();return}if(timer){clearInterval(timer);timer=null;awake(false)}else{awake(true);try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(!T){const q=phases();T={q,i:0,left:q[0][1]*1000}}T.last=Date.now();timer=setInterval(tick,200)}clock()};
+function endWatch(){const e=T.el,on=T.on;stop();if(on&&e>0){put('s'+day,Math.min(60,e));put('h'+day,rung());mark(mv,true);beep(880,.6);buzz([200,100,200])}render()}
+function watch(){if(T){endWatch();return}try{ac=ac||new AudioContext();ac.resume()}catch(e){}awake(true);T={w:1,on:false,el0:0,el:0,t0:Date.now()};
+ timer=setInterval(()=>{const d=Date.now()-T.t0;if(!T.on&&d>=5000){T.on=true;beep(880,.35);buzz(250)}T.el0=d;T.el=Math.max(0,Math.floor((d-5000)/1000));if(T.el>=60){T.el=60;endWatch()}else clock()},100);clock()}
 $('rst').onclick=render;
 /* ---------- events ---------- */
 function mark(i,on){const id=plan(day)[i].id,t=ticks().filter(x=>x!=id);if(on)t.push(id);put('t'+day,t)}
 const VW=['today','days','progress','learn'],HOME={stop:'learn',why:'learn',videos:'learn',checkins:'progress',support:'progress',backup:'progress'};
 function route(){const h=location.hash.slice(1),v=VW.includes(h)?h:HOME[h]||'today';for(const x of VW)$('v-'+x).hidden=x!=v;document.querySelectorAll('#tabs a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(v!='today'&&timer){clearInterval(timer);timer=null;awake(false);clock()}if(v=='today'&&!T)render();if(v=='days')drawDays();if(v=='progress'){drawLad();drawLog()}
+ if(v!='today'&&T?.w)render();if(v!='today'&&timer){clearInterval(timer);timer=null;awake(false);clock()}if(v=='today'&&!T)render();if(v=='days')drawDays();if(v=='progress'){drawLad();drawLog()}
  if(HOME[h])$(h).scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);
 $('tabs').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash=='#today'&&!$('v-today').hidden){e.preventDefault();resume(nextDay())}};
 $('bk').onclick=()=>nav(-1);$('nxt').onclick=()=>nav(1);
 $('weeks').onclick=e=>{const b=e.target.closest('button');if(b){move(+b.dataset.d,0);location.hash='today'}};
 $('moves').onclick=e=>{const b=e.target.closest('button');if(b)move(day,+b.dataset.i+1)};
+$('posb').onclick=e=>{const b=e.target.closest('button');if(b){put('a_'+plan(day)[mv].id,+b.dataset.p);const y=scrollY;render();scrollTo(0,y)}};
+$('quick').onclick=e=>{const k=e.target.dataset.s;if(!k)return;const i=$('q-'+k),v=Math.max(0,Math.min(12,(i.value===''?3-.25*e.target.dataset.n:+i.value)+.25*e.target.dataset.n));i.value=v;put(k+day,v);qmsg()};
 const setRung=r=>{put('rung',Math.max(1,Math.min(7,r)));put('easy',0);drawLad();if(!T)render()};
 $('easier').onclick=()=>{T=null;setRung(rung()-1)};$('harder').onclick=()=>{T=null;setRung(rung()+1)};
 let sx=null;$('fig').addEventListener('touchstart',e=>{const t=e.touches;sx=t.length==1?[t[0].clientX,t[0].clientY]:null},{passive:true});
@@ -281,15 +328,15 @@ $('feel').onclick=e=>{const f=e.target.dataset.f;if(!f)return;const old=val('f'+
   else{put('easy',0);if(f=='hard'&&r>1){put('rung',r-1);s+=` Dropping back to step ${r-1}. That's training, not failing.`}}}}
  $('fmsg').textContent=s;drawDays();drawLad();render()};
 $('lad').onclick=e=>{const b=e.target.closest('button');if(b)setRung(+b.dataset.r)};
-for(const w of['log','quick'])$(w).addEventListener('input',e=>{const i=e.target,k=i.dataset.k||i.id.slice(2)+day;put(k,i.value===''||!i.checkValidity()?null:+i.value);delta()});
+for(const w of['log','quick'])$(w).addEventListener('input',e=>{const i=e.target,k=i.dataset.k||i.id.slice(2)+day;put(k,i.value===''||!i.checkValidity()?null:+i.value);if(k[0]=='s')put('h'+k.slice(1),rung());delta();qmsg()});
 $('mk').onclick=async()=>{$('code').value=JSON.stringify(st);try{await navigator.clipboard.writeText($('code').value);$('cmsg').textContent='Copied.'}catch(e){$('code').select();$('cmsg').textContent='Select the code and copy it.'}};
 $('ld').onclick=()=>{let o;try{o=JSON.parse($('code').value)}catch(e){}if(!o||typeof o!=='object'||Array.isArray(o)||!Object.values(o).every(x=>x&&typeof x.at==='number')){$('cmsg').textContent="That code didn't work. Copy the whole thing and try again.";return}merge(o);resume(nextDay());all();$('cmsg').textContent='Loaded.'};
 let sure=0;$('wipe').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('wipe').textContent='Start over'},5000);$('wipe').textContent='Tap again to erase everything';return}clearTimeout(sure);sure=0;$('wipe').textContent='Start over';for(const k in st)st[k]={v:null,at:Date.now()+1};local();push();day=1;step=0;$('fmsg').textContent='';all();location.hash='today'};
 $('vids').innerHTML=[V('M4kqDYcEljU','Deep Squatting For Beginners: 9 Movements To Learn How To Deep Squat Without Falling Over'),V('PXNtSjxL0v0','Ankle Mobility for a Deep Squat (Fix Dorsiflexion & Heel Lift)'),V('VTTIQRA-6mc','Unlock Your Deep Squat: 11-Minute Ankle Flexibility & Mobility Routine'),V('u0r0b6NK7HY','Squat Problem?! How to Stop Falling Backwards!'),V('YnzWnR-5fic','Adductor Rockbacks, for the inner thighs'),V('HUZimFZJZWU','How to Do the 90/90 Switch for Hip Mobility, hands down behind you at first')].map(v=>`<li><a href="${v.u}">${v.t.replace(/&/g,'&amp;')}</a></li>`).join('');
 /* ---------- animation ---------- */
 let lastF=0;
-function frame(now,force){if(!force&&now-lastF<30)return;lastF=now;const id=figId(),P=id=='squat'?7000:id=='pry'?5000:id=='soleus'||id=='calf'?6000:4200,u=(now%P)/P,hold=id=='squat'||id=='soleus'||id=='calf'?.6:.15;
- const up=(1-hold)/2-.04;let t=NS.matches?1:u<up?u/up:u<up+hold?1:u<2*up+hold?1-(u-up-hold)/up:0;if(timer&&T?.q[T.i][2]&&id!='pry')t=1;t=t*t*(3-2*t);$('figA').innerHTML=FIG[id](t)}
+function frame(now,force){if(!force&&now-lastF<30)return;lastF=now;const id=figId(),raw=id=='test'&&!alt(id),P=raw?11000:id=='squat'||id=='hold'?7000:id=='pry'?5000:id=='soleus'||id=='calf'?6000:4200,u=(now%P)/P,hold=id=='squat'||id=='hold'||id=='soleus'||id=='calf'?.6:.15;
+ const up=(1-hold)/2-.04;let t=NS.matches?1:u<up?u/up:u<up+hold?1:u<2*up+hold?1-(u-up-hold)/up:0;if(timer&&(T?.w?T.on:T?.q[T.i][2])&&id!='pry'&&!(id=='squat'&&alt(id)==1))t=1;t=t*t*(3-2*t);$('figA').innerHTML=raw?gauge(u):draw(id,t)}
 let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe($('figA'));
 const loop=n=>{if(seen&&!NS.matches)frame(n);requestAnimationFrame(loop)};
 /* ---------- why you fall ---------- */
