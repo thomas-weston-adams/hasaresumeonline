@@ -19,7 +19,7 @@ Nothing parses a Word doc, PDF, or Google Doc. The old hourly Google Doc sync wa
    npm run build   # runs the content check first, then writes docs/build/
    ```
 
-5. Commit `svelte-app/src/data.json` and `docs/build/` together. GitHub Pages serves `docs/`.
+5. Commit `svelte-app/src/data.json`, `docs/build/`, and `docs/images/web/` together. GitHub Pages serves `docs/`.
 
 ## The content check
 
@@ -32,7 +32,10 @@ Nothing parses a Word doc, PDF, or Google Doc. The old hourly Google Doc sync wa
 | Downloadable CV | Drop the PDF in `docs/cv/` and point `cvLink` in `data.json` at it |
 | Audio introduction | Replace `docs/audio/accessibilityaudio.m4a` (same filename) |
 | Song for Walking | `docs/audio/Song for Walking.mp3` |
-| Photos | `docs/images/`, referenced by filename in `data.json` |
+| Photos | Put the original in `docs/images/` and reference it by filename in `data.json`. The build makes the small copies the page shows, in `docs/images/web/` |
+| Colors, fonts, layout | `svelte-app/src/site.css`. Colors are named once at the top; the contrast modes and Upside Down only swap them |
+| Link preview (LinkedIn, texts) | The `og:` tags in `docs/index.html` and `docs/images/share-card.jpg` |
+| Browser caching | After a build, change every `?v=` in `docs/index.html` so returning visitors get the new files |
 | Accessibility toolbar, analytics, page `<head>` | `docs/index.html` (hand-edited; the build never overwrites it) |
 
 ## Running streak
