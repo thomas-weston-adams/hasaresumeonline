@@ -16,7 +16,7 @@
   --on-accent: #14231c;
   --accent-ink: #a8440a;  /* accent, dark enough for text */
   --link: #1c5c44;
-  --display: 'National Park', system-ui, sans-serif;
+  --display: 'Public Sans', system-ui, sans-serif;
   --text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --radius: 14px;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
@@ -148,10 +148,10 @@
 }
 .stat-label { color: var(--muted); line-height: 1.35; }
 
-/* ── Photo band: the field, the classroom, the trail ──── */
+/* ── Photo band: portrait, the field, the classroom, the trail ──── */
 .band {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-columns: 1fr 1fr 1.5fr 1fr;
   gap: 0.5rem;
   padding-inline: 0.5rem;
 }
@@ -432,8 +432,7 @@ summary:hover .toggle, details[open] > summary .toggle {
   .hero-roles { grid-template-columns: repeat(2, auto); justify-content: space-between; gap: 0.35rem 1rem; font-size: 1rem; }
   .rail ul { grid-template-columns: 1fr 1fr; }
   .band { grid-template-columns: 1fr 1fr; }
-  .band .photo { height: 38vw; }
-  .band .photo:nth-child(2) { grid-column: 1 / -1; grid-row: 1; height: 54vw; }
+  .band .photo { height: 46vw; }
   .teaser.has-preview { grid-template-columns: minmax(0, 1fr); }
   .teaser .photo { grid-row: 1; aspect-ratio: 16 / 9; }
   .photos-3 { grid-template-columns: 1fr 1fr; }

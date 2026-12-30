@@ -81,6 +81,7 @@
   ].filter(Boolean);
   // The band under the introduction.
   const bandPhotos = [
+    { file: 'tommy-portrait.jpg', alt: 'Tommy Adams in front of the U.S. and Kentucky flags', position: '50% 20%' },
     { file: '13-sar-highline-valley.jpg', alt: 'Tommy Adams smiling in helmet at highline over valley', position: 'center 30%' },
     { file: 'tommy-with-class.jpg', alt: 'Tommy Adams with students', position: '45% center' },
     { file: 'tommy-trail-running.jpg', alt: 'Tommy Adams trail running in New Zealand', position: 'center 40%' }
