@@ -1,6 +1,6 @@
 {
   "name": "Tommy Adams",
-  "title": "<span style=\"white-space:nowrap\">Strategic Communicator</span> | <span style=\"white-space:nowrap\">Educator & Coach</span><br><span style=\"white-space:nowrap\">Relationship Builder</span> | <span style=\"white-space:nowrap\">Community Partner</span><br><span style=\"white-space:nowrap\">Field Responder</span> | <span style=\"white-space:nowrap\">Public Servant</span>",
+  "roles": ["Strategic Communicator", "Educator & Coach", "Relationship Builder", "Community Partner", "Field Responder", "Public Servant"],
   "location": "",
   "linkedin": "https://www.linkedin.com/in/thomaswestonadams",
   "cvLink": "https://docs.google.com/document/d/1qf27IW1HUVErAqOjJo22ISL4J0qV674DfuiBUvg4KHA/edit?usp=sharing",
@@ -774,23 +774,21 @@
   },
   "sections": {
     "emergency-management": {
-      "icon": "🚨",
       "title": "Emergency Management / Search & Rescue",
       "summary": "As Section Supervisor at Kentucky Emergency Management, supervised the CSEPP section overseeing the statewide drawdown of a 40-year FEMA program funded at up to $16.5 million a year: planning, budget, compliance, and closeout, across federal, state, and local partners. Served in the State EOC during declared disasters as Planning Section Chief and Situation Unit Leader, and in the Public Safety Branch, Logistics, and Field Operations. In the field, an officer and Wilderness First Responder with Wolfe County Search & Rescue, certified in technical rope and swiftwater rescue.",
       "tags": [
-        "📷 Photos",
-        "📋 Program Details",
-        "🏅 Commendations"
+        "Photos",
+        "Program Details",
+        "Commendations"
       ]
     },
     "training-exercise": {
-      "icon": "🧭",
       "title": "Training & Exercise",
       "summary": "I design, deliver, and evaluate training and exercises: writing to learning objectives, applying adult learning principles, and building exercises to HSEEP from planning conference through after-action report and improvement plan. I also keep training, with Wolfe County Search & Rescue, alongside men in recovery, and with the Center for Homeland Defense and Security.",
       "tags": [
-        "🎯 HSEEP",
-        "📋 Learning Objectives",
-        "🔁 Improvement Plans"
+        "HSEEP",
+        "Learning Objectives",
+        "Improvement Plans"
       ],
       "intro": "I design, deliver, and evaluate training and exercises. For seventeen years I taught communication across ten colleges and universities, where writing to learning objectives, applying adult learning principles, and assessing whether people could actually do the thing afterward was the daily work. At Kentucky Emergency Management, a Training and Exercise Supervisor reported to me, and the multi-year training and exercise plan for a ten-county federal preparedness program was my section’s product.",
       "groups": [
@@ -838,72 +836,65 @@
       ]
     },
     "teaching-communication": {
-      "icon": "🎓",
       "title": "Communication, Coaching & Teaching",
       "summary": "Seventeen years teaching communication at ten institutions, from Kentucky community colleges to Shanghai — and coaching hundreds of students through the moments that actually test communication skill: high-stakes presentations, competitive speech, arguments that have to land. Author of the award-winning chapter “Memes as a Communicative Act” in Meme Life (National Communication Association Book Award, 2023).",
       "tags": [
-        "📷 Photos",
-        "🏫 {teachingCount} Institutions",
-        "🏆 Award-Winning Author"
+        "Photos",
+        "{teachingCount} Institutions",
+        "Award-Winning Author"
       ],
       "bannerCaption": "17 years shaping communicators"
     },
     "school-education": {
-      "icon": "🎓",
       "title": "School / Education",
       "summary": "Doctoral coursework in Communication Arts & Sciences at Penn State, a master's in Political Communication from San Diego State, and a B.A. from Pepperdine University. Executive education at the Naval Postgraduate School's Center for Homeland Defense and Security, plus ongoing FEMA and TEEX training in emergency management.",
       "tags": [
-        "📷 Photos",
-        "🎓 Degrees & Executive Ed"
+        "Photos",
+        "Degrees & Executive Ed"
       ]
     },
     "nonprofit-service": {
-      "icon": "🤝",
       "title": "Nonprofit & Public Service Leadership",
       "summary": "Board-level nonprofit leadership as Executive Director of Friends of Hemp and Communications Director for Hemp Feed Coalition, plus ongoing service as Treasurer and Finance Officer for Wolfe County Search & Rescue. Ran for Kentucky State Representative in 2022 on a platform grounded in public service and community engagement.",
       "tags": [
-        "📋 Leadership Roles",
-        "🗳️ Campaign History"
+        "Leadership Roles",
+        "Campaign History"
       ]
     },
     "work-experience": {
-      "icon": "💼",
       "title": "Work Experience",
       "summary": "Full work history across emergency management leadership, higher education faculty roles, and nonprofit executive leadership — the complete career timeline, including a detailed additional-work-history archive for the full academic record.",
       "tags": [
-        "📋 Full Timeline",
-        "➕ Extended History"
+        "Full Timeline",
+        "Extended History"
       ]
     },
     "publications-awards": {
-      "icon": "🏆",
       "title": "Publications & Awards",
       "summary": "Author of the award-winning chapter “Memes as a Communicative Act” in Meme Life, winner of the National Communication Association Book Award (2023), and research partner on Towers of Rhetoric: Memory and Reinvention (Penn State University Press, 2018). Named an Honorable Kentucky Colonel by Governor Andy Beshear and recognized by Kentucky Emergency Management and Team Kentucky for public service, plus teaching honors including Critical Thinking Teacher of the Year nominee and Teacher Who Made a Difference.",
       "tags": [
-        "📚 Full Citations",
-        "🏅 {awardCount} Honors"
+        "Full Citations",
+        "{awardCount} Honors"
       ]
     },
     "personal-excellence": {
-      "icon": "🏃",
       "title": "Personal Excellence & Global Perspective",
       "summary": "Running every single day since October 2018 — {streakYears}-plus years without missing one, a daily discipline that carries into everything I do. Visited 30+ countries across five continents, studied abroad in Florence, and taught in Shanghai as a Visiting Professor.",
       "tags": [
-        "📷 Photos",
-        "🌍 30+ Countries",
-        "🏃 Daily Streak"
+        "Photos",
+        "30+ Countries",
+        "Daily Streak"
       ],
       "streakLead": "Running Every Single Day Since October 2018:",
       "streakTail": "consecutive days without missing a single one. This daily commitment reflects the discipline, resilience, and iterative refinement process I bring to every aspect of my life and work.",
       "travel": "<strong>Globally-Minded Traveler:</strong> Visited 30+ countries including Italy, UK, Germany, France, China, Japan, Thailand, Australia, Brazil, New Zealand, and many others. Studied abroad in Florence, Italy and taught in Shanghai, China as Visiting Professor."
     },
     "community-service": {
-      "icon": "🌱",
       "title": "Community Service & Volunteer Work",
       "summary": "Volunteer running coach and mentor with A Running Start, supporting men in recovery from addiction through structured training, accountability, and community. Also an officer with Wolfe County Search & Rescue since 2021, plus ongoing unhoused outreach, campus mentorship, and committee service.",
       "tags": [
-        "📷 Photos",
-        "🤝 Volunteer Details"
+        "Photos",
+        "Volunteer Details"
       ],
       "paragraphs": [
         "My nonprofit and volunteer experience keep my work grounded in service.",
@@ -913,27 +904,24 @@
       "photoLabel": "A Running Start"
     },
     "competencies": {
-      "icon": "⚡",
       "title": "Core Competencies",
       "summary": "Strategic communication and crisis coordination, public speaking and coaching, emergency management leadership, team supervision, and federal grants management — the full competency map across two careers.",
       "tags": [
-        "⚡ Full Skill Map"
+        "Full Skill Map"
       ]
     },
     "certifications": {
-      "icon": "📋",
       "title": "Certifications & Key Training",
       "summary": "Federal Grants Management Certificate, FEMA/ICS training (ICS-100 through ICS-400 and beyond), search-and-rescue certifications including Wilderness First Responder and swiftwater/rope rescue, and executive education at the Naval Postgraduate School.",
       "tags": [
-        "📋 {certCount} Courses & Certifications"
+        "{certCount} Courses & Certifications"
       ]
     },
     "affiliations": {
-      "icon": "🏢",
       "title": "Professional Affiliations",
       "summary": "Affiliations spanning emergency management (FEMA, Kentucky Emergency Management), higher education (Penn State, Texas A&M, National Communication Association), search and rescue, and athletics.",
       "tags": [
-        "🏢 {affiliationCount} Organizations"
+        "{affiliationCount} Organizations"
       ]
     }
   },

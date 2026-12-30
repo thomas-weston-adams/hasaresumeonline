@@ -157,28 +157,27 @@
 <style>
   .mini-player {
     position: fixed;
-    bottom: 24px;
-    left: 16px;
+    bottom: 76px;
+    right: 16px;
     z-index: 200;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: 1px solid rgba(200, 164, 92, 0.45);
-    background: rgba(18, 36, 26, 0.72);
-    color: #c8a45c;
+    border: 1px solid var(--forest-line);
+    background: var(--forest);
+    color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    opacity: 0.7;
     transition: opacity 0.2s, background 0.2s;
   }
-  .mini-player:hover, .mini-player:focus-visible, .mini-player.is-playing { opacity: 1; background: #12241a; }
+  .mini-player:hover, .mini-player:focus-visible, .mini-player.is-playing { opacity: 1; background: var(--forest); }
   .collapse-btn {
     background: none;
     border: none;
-    color: #c8a45c;
+    color: var(--accent);
     cursor: pointer;
     padding: 6px;
     flex-shrink: 0;
@@ -195,11 +194,11 @@
     gap: 12px;
     /* right padding keeps the controls clear of the accessibility buttons */
     padding: 9px 124px 9px 20px;
-    background: #12241a;
-    border-top: 1px solid rgba(200, 164, 92, 0.25);
-    color: #e8dfc8;
-    font-size: 0.78em;
-    letter-spacing: 0.3px;
+    background: var(--forest);
+    border-top: 1px solid var(--forest-line);
+    color: var(--on-forest);
+    font-size: 0.9rem;
+    
     /* Force a dedicated compositor layer so the bar stays pinned during
        momentum scroll instead of jittering/detaching on mobile Safari. */
     transform: translateZ(0);
@@ -209,7 +208,7 @@
 
   .play-btn {
     background: none;
-    border: 1px solid rgba(200, 164, 92, 0.4);
+    border: 1px solid var(--forest-line);
     border-radius: 50%;
     width: 34px;
     height: 34px;
@@ -217,12 +216,12 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #c8a45c;
+    color: var(--accent);
     flex-shrink: 0;
     transition: border-color 0.2s, color 0.2s;
     padding: 0;
   }
-  .play-btn:hover { border-color: #c8a45c; color: #e0bc78; }
+  .play-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   .track-info {
     display: flex;
@@ -244,7 +243,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 160px;
-    color: #d4c9a8;
+    color: var(--on-forest);
     font-weight: 500;
   }
 
@@ -253,7 +252,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 160px;
-    color: #a89878;
+    color: var(--on-forest-muted);
     font-size: 0.85em;
     opacity: 0.8;
   }
@@ -267,7 +266,7 @@
   .playing-indicator span {
     display: block;
     width: 2.5px;
-    background: #c8a45c;
+    background: var(--accent);
     border-radius: 1px;
     animation: bar-bounce 0.9s ease-in-out infinite alternate;
   }
@@ -292,7 +291,7 @@
   }
   .progress-fill {
     height: 100%;
-    background: #c8a45c;
+    background: var(--accent);
     border-radius: 2px;
     transition: width 0.25s linear;
   }
@@ -327,14 +326,14 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #c8a45c;
+    background: var(--accent);
     cursor: pointer;
   }
   .volume-slider::-moz-range-thumb {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #c8a45c;
+    background: var(--accent);
     border: none;
     cursor: pointer;
   }
@@ -344,37 +343,5 @@
     .time { display: none; }
     .track-title { max-width: 100px; }
     .volume-wrap { display: none; }
-  }
-
-  /* Upside Down theme */
-  :global(body.upside-down) .music-player {
-    background: rgba(12, 2, 2, 0.96);
-    border-top-color: rgba(255, 45, 45, 0.25);
-    color: #ffcccc;
-  }
-  :global(body.upside-down) .mini-player {
-    background: rgba(12, 2, 2, 0.9);
-    border-color: rgba(255, 45, 45, 0.4);
-    color: #ff6b6b;
-  }
-  :global(body.upside-down) .play-btn {
-    border-color: rgba(255, 45, 45, 0.4);
-    color: #ff6b6b;
-  }
-  :global(body.upside-down) .play-btn:hover {
-    border-color: #ff2d2d;
-    color: #ff4444;
-  }
-  :global(body.upside-down) .progress-fill {
-    background: #ff2d2d;
-  }
-  :global(body.upside-down) .playing-indicator span {
-    background: #ff2d2d;
-  }
-  :global(body.upside-down) .volume-slider::-webkit-slider-thumb {
-    background: #ff2d2d;
-  }
-  :global(body.upside-down) .volume-slider::-moz-range-thumb {
-    background: #ff2d2d;
   }
 </style>

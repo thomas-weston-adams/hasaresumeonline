@@ -50,7 +50,7 @@
 <style>
   .cite {
     position: relative;
-    text-decoration: underline dotted #4a7c6b;
+    text-decoration: underline dotted var(--accent-ink);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
     cursor: help;
@@ -59,7 +59,7 @@
 
   .cite:focus-visible {
     border-radius: 2px;
-    box-shadow: 0 0 0 2px #4a7c6b;
+    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .cite-note {
@@ -70,11 +70,11 @@
     z-index: 20;
     width: 280px;
     padding: 8px 11px;
-    background: #1e3a2f;
-    color: #fff8eb;
-    border-radius: 5px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-    font-size: 0.82rem;
+    font-size: 0.95rem;
     font-weight: 500;
     font-style: normal;
     line-height: 1.45;
@@ -92,10 +92,10 @@
     height: 10px;
   }
 
-  .cite-note a {
+  .cite-note a:any-link {
     display: block;
     margin-top: 6px;
-    color: #b8e0cf;
+    color: var(--bg);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
