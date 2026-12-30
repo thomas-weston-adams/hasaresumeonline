@@ -79,39 +79,56 @@
 }
 .photo:hover img { transform: scale(1.025); }
 
-/* ── Hero ─────────────────────────────────────────────── */
+/* ── Hero: name in the fog, runner on the ridge, roles on the grass ── */
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  min-height: min(88svh, 50rem);
-  background: var(--forest);
-  color: var(--on-forest);
+  min-height: min(92svh, 58rem);
+  background: #b4b7ba; /* the fog, until the photo loads */
 }
 .hero-text {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: clamp(1.75rem, 3vw, 2.75rem);
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter);
+  justify-content: space-between;
+  gap: 16rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem) var(--gutter) clamp(2rem, 3.5vw, 3.25rem);
   padding-left: max(var(--gutter), calc((100vw - 82rem) / 2 + var(--gutter)));
+  pointer-events: none; /* clicks reach the photo */
 }
+.hero-text a { pointer-events: auto; }
 .hero h1 {
-  font-size: clamp(4rem, 13vw, 12.5rem);
+  color: var(--forest);
+  font-size: clamp(4rem, 12.2vw, 13rem);
+  white-space: nowrap;
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.84;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
   margin-left: -0.04em;
 }
-.hero h1 span { display: block; }
+.hero-foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem clamp(2rem, 5vw, 5rem); }
 .hero-roles {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 0.3rem clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: repeat(3, max-content);
+  gap: 0.3rem clamp(1.5rem, 3vw, 3rem);
   font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-  color: var(--on-forest-muted);
+  font-weight: 550;
+  color: #fff;
 }
-.hero-photo { position: relative; border-radius: 0; min-height: 100%; }
-.hero-photo img { position: absolute; inset: 0; object-position: 50% 20%; }
+.container .hero .btn-outline { border-color: #fff; color: #fff; }
+.container .hero .btn-outline:hover { background: #fff; color: #14231c; }
+.hero-photo { position: absolute; inset: 0; border-radius: 0; background: none; }
+.hero-photo img { position: absolute; inset: 0; object-position: 54% 0; }
+.hero-photo:hover img { transform: none; }
+.hero-photo:focus-visible { outline-offset: -6px; }
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 21rem;
+  background: linear-gradient(transparent, rgb(12 24 18 / 0.72) 55%, rgb(12 24 18 / 0.9));
+}
 
 /* ── Introduction and stats ───────────────────────────── */
 .intro {
@@ -148,10 +165,10 @@
 }
 .stat-label { color: var(--muted); line-height: 1.35; }
 
-/* ── Photo band: portrait, the field, the classroom, the trail ──── */
+/* ── Photo band: emergency management, teaching, search and rescue ──── */
 .band {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.5fr 1fr;
+  grid-template-columns: 1fr 1.5fr 1fr;
   gap: 0.5rem;
   padding-inline: 0.5rem;
 }
@@ -424,15 +441,15 @@ summary:hover .toggle, details[open] > summary .toggle {
   .stats li:last-child { border-bottom: 0; }
 }
 @media (max-width: 45rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hero-photo { grid-row: 1; min-height: 0; height: min(46svh, 28rem); }
-  .hero-photo img { object-position: 50% 24%; }
-  .hero-text { padding-block: 1.75rem 2.25rem; gap: 1.5rem; }
-  .hero h1 { font-size: clamp(3.5rem, 23vw, 9rem); }
-  .hero-roles { grid-template-columns: repeat(2, auto); justify-content: space-between; gap: 0.35rem 1rem; font-size: 1rem; }
+  .hero { min-height: min(92svh, 52rem); }
+  .hero-text { gap: 15rem; padding-top: 1.25rem; padding-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(3.5rem, 23vw, 9rem); line-height: 0.86; }
+  .hero h1 span { display: block; }
+  .hero-photo::after { height: 27rem; }
+  .hero-roles { grid-template-columns: repeat(2, auto); gap: 0.35rem 1.25rem; font-size: 1rem; }
   .rail ul { grid-template-columns: 1fr 1fr; }
-  .band { grid-template-columns: 1fr 1fr; }
-  .band .photo { height: 46vw; }
+  .band { gap: 0.35rem; padding-inline: 0.35rem; }
+  .band .photo { height: 48vw; }
   .teaser.has-preview { grid-template-columns: minmax(0, 1fr); }
   .teaser .photo { grid-row: 1; aspect-ratio: 16 / 9; }
   .photos-3 { grid-template-columns: 1fr 1fr; }
@@ -452,6 +469,9 @@ summary:hover .toggle, details[open] > summary .toggle {
   :root { --bg: #fff; --forest: #fff; --on-forest: #000; --on-forest-muted: #333; }
   .photo, .rail, .toggle, .teaser, .closing, .more { display: none !important; }
   .hero, .intro, .body, .featured { display: block; min-height: 0; padding-block: 0.5rem; }
+  .hero { background: none; }
+  .hero-text { gap: 1rem; }
+  .hero h1, .hero-roles, .container .hero .btn-outline { color: #000; border-color: #000; }
   .hero h1 { font-size: 2.5rem; }
   .section-body[hidden] { display: block; content-visibility: visible; }
 }
@@ -481,7 +501,7 @@ body.upside-down {
   color: #ff2d2d;
   text-shadow: 0 0 14px rgb(255 45 45 / 0.7);
 }
-.upside-down .closing .photo img { filter: brightness(0.45) sepia(0.6) hue-rotate(-20deg) saturate(0.5); }
+.upside-down .hero-photo img, .upside-down .closing .photo img { filter: brightness(0.45) sepia(0.6) hue-rotate(-20deg) saturate(0.5); }
 .upside-down .closing { background: #0a0303; }
 .container { transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
 .ud-flipped { transform: rotate(180deg); }
